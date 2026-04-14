@@ -1,0 +1,293 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css"/>
+    <style>
+        .table > tbody > tr > td,
+        .table > tbody > tr > th {
+            vertical-align: top;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">Job Assignments</h3></div>
+                        <div class="col-md-6 flex justify-content-end">
+                            <button id="download-pdf-btn" class="btn btn-success" disabled style="margin-left: auto;">
+                                <i class="fa fa-download"></i> Download PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('job_assignment_list') }}">
+                            <div class="form-group" style="margin-left: 0;">
+                                <div class="input-group date" id="filter-reference">
+                                    <label for="filter-reference" class="text-bold">BOOKING REFERENCE</label>
+                                    <input type="text" class="form-control" name="reference"
+                                           placeholder="SEARCH BOOKING REFERENCE"
+                                           value="{% if filters.reference is not empty %}{{ filters.reference }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-customer" class="text-bold">CUSTOMER NAME</label>
+                                    <input type="text" class="form-control" name="customerName" id="filter-customer"
+                                           placeholder="SEARCH CUSTOMER NAME"
+                                           value="{% if filters.customerName is not empty %}{{ filters.customerName }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-rep" class="text-bold">REP</label>
+                                    <select class="form-control select2" name="representativeId" id="filter-rep">
+                                        <option value="">SELECT REP</option>
+                                        {% for rep in representatives %}
+                                            <option value="{{ rep.id }}"
+                                                    {% if rep.id == filters.representativeId %}selected{% endif %}>
+                                                {{ rep.name }} ({{ rep.email }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-vehicle" class="text-bold">VEHICLE NUM</label>
+                                    <input type="text" class="form-control" name="vehicleNum" id="filter-vehicle"
+                                           placeholder="SEARCH VEHICLE NUMBER"
+                                           value="{% if filters.vehicleNum is not empty %}{{ filters.vehicleNum }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-schedule" class="text-bold">SCHEDULE</label>
+                                    <select class="form-control select2" name="schedule" id="filter-schedule">
+                                        <option value="">SELECT ACTION TYPE</option>
+                                        <option value="pickup" {% if filters.schedule == 'pickup' %}selected{% endif %}>
+                                            PICKUP
+                                        </option>
+                                        <option value="return" {% if filters.schedule == 'return' %}selected{% endif %}>
+                                            RETURN
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-assignment-date-range" class="text-bold">ASSIGNMENT DATE RANGE</label>
+                                    <input type="text" class="form-control" name="assignmentDateRange" id="filter-assignment-date-range"
+                                           placeholder="SELECT DATE RANGE"
+                                           value="{% if filters.assignmentDateRange is not empty %}{{ filters.assignmentDateRange }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                        <tr>
+                            <th><input type="checkbox" id="select-all"></th>
+                            <th>Job Num</th>
+                            <th>Assigned Date</th>
+                            <th>Booking Ref</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Schedule</th>
+                            <th>Veh Num</th>
+                            <th>Location</th>
+                            <th>Flight</th>
+                            <th>Customer Name</th>
+                            <th>Status</th>
+                            <th>Assigned Rep</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for jab in assignments %}
+                            {% set info = bookingInfos[jab.bookingRefWithActionType] ?? null %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="job-checkbox" data-job-id="{{ jab.id }}">
+                                </td>
+                                <td>{{ jab.actionId }}</td>
+                                <td>{{ jab.assignmentDate|date('d/m/Y H:i') }}</td>
+                                <td>{{ jab.bookingRef }}</td>
+                                <td>
+                                    {% if info and info.date %}{{ info.date ? info.date|date('d/m/Y') : '' }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if info and info.date %}{{ info.date ? info.date|date('H:i') : '' }}{% endif %}
+                                </td>
+                                <td>{{ jab.taskType|capitalize }}</td>
+                                <td>
+                                    {% if info and info.vehicle %}{{ info.vehicle.number }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if info %}{{ info.location }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if info %}{{ info.flight }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if info and info.renter %}
+                                        {{ info.renter }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if info %}{{ info.bookingStatusLabel|capitalize }}{% endif %}
+                                </td>
+                                <td>
+                                    {{ jab.assignedRep ? jab.assignedRep.name ~ ' (' ~ jab.assignedRep.email ~ ')' : '' }}
+                                </td>
+                                <td>
+                                    <div class="my-btn-group">
+                                        <div class="my-dropdown">
+                                            <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon"
+                                                    type="button">
+                                                Action
+                                                <i class="dropdown-caret fa fa-caret-down"></i>
+                                            </button>
+                                            <div class="my-dropdown-content">
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a href="{{ path('job_assignment_send_notification', {'channel': 'whatsapp', 'jobId': jab.id}) }}">
+                                                            Send WhatsApp
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ path('job_assignment_send_notification', {'channel': 'email', 'jobId': jab.id}) }}">
+                                                            Send Email
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ path('job_assignment_unassign', {'jobAssignmment': jab.id}) }}"
+                                                           onclick="return confirm('Are you sure you want to unassign this job?');">
+                                                            Unassign
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="14" class="text-center"><em>No assignments found</em></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% include 'components/list/_pagination.html.twig' with {pagination: pagination} %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+            });
+
+            // Initialize DateRangePicker
+            $('#filter-assignment-date-range').daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    separator: ' - ',
+                    applyLabel: 'Apply',
+                    cancelLabel: 'Clear'
+                }
+            });
+
+            $('#filter-assignment-date-range').on('apply.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-assignment-date-range').value = picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY');
+            });
+
+            $('#filter-assignment-date-range').on('cancel.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-assignment-date-range').value = '';
+            });
+
+            // Handle checkbox selection and enable/disable download button
+            function updateDownloadButton() {
+                const checkedBoxes = $('.job-checkbox:checked');
+                const downloadBtn = $('#download-pdf-btn');
+
+                if (checkedBoxes.length > 0) {
+                    downloadBtn.prop('disabled', false);
+                } else {
+                    downloadBtn.prop('disabled', true);
+                }
+            }
+
+            // Select all checkbox
+            $('#select-all').on('change', function() {
+                $('.job-checkbox').prop('checked', this.checked);
+                updateDownloadButton();
+            });
+
+            // Individual checkbox
+            $('.job-checkbox').on('change', function() {
+                const allCheckboxes = $('.job-checkbox').length;
+                const checkedCheckboxes = $('.job-checkbox:checked').length;
+
+                $('#select-all').prop('checked', allCheckboxes === checkedCheckboxes);
+                updateDownloadButton();
+            });
+
+            // Download PDF button click
+            $('#download-pdf-btn').on('click', function() {
+                const selectedJobIds = [];
+                $('.job-checkbox:checked').each(function() {
+                    selectedJobIds.push($(this).data('job-id'));
+                });
+
+                if (selectedJobIds.length > 0) {
+                    const url = '{{ path('job_assignment_batch_pdf') }}?jobIds=' + selectedJobIds.join(',');
+                    window.open(url, '_blank');
+                }
+            });
+        });
+    </script>
+{% endblock %}
+
+

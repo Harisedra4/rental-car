@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Job Assignment PDF</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 13px; }
+        h2 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+        th { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <h2>Job Assignment Summary</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Job Num</th>
+                <th>Assigned Date</th>
+                <th>Booking Ref</th>
+                <th>Date</th>
+                <th>Schedule</th>
+                <th>Vehicle Num</th>
+                <th>Location</th>
+                <th>Flight Num</th>
+                <th>Customer Name</th>
+                <th>Representative</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for assignment in assignments %}
+            {% set item = null %}
+            {% for booking in bookings %}
+                {% if booking.reference == assignment.bookingRef %}
+                    {% set item = booking %}
+                {% endif %}
+            {% endfor %}
+            <tr>
+                <td>{{ assignment.actionId }}</td>
+                <td>{{ assignment.assignmentDate|date('d/m/Y H:i') }}</td>
+                <td>{{ assignment.bookingRef }}</td>
+                <td>{{ item and item.date ? item.date|date('d/m/Y H:i') : '' }}</td>
+                <td>{{ item ? item.actionType : '' }}</td>
+                <td>{{ item and item.vehicle ? item.vehicle.number : '' }}</td>
+                <td>{{ item ? item.location : '' }}</td>
+                <td>{{ item ? item.flight : '' }}</td>
+                <td>
+                    {% if item and item.renter %}
+                        {% if item.type == 'regular' %}
+                            {{ item.renter.lastName }} {{ item.renter.firstName }}
+                        {% else %}
+                            {{ item.renter.surname }} {{ item.renter.otherName }}
+                        {% endif %}
+                    {% endif %}
+                </td>
+                <td>{{ assignment.assignedRep ? assignment.assignedRep.name : '' }}</td>
+                <td>{{ item ? item.bookingStatusLabel|capitalize : '' }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html> 

@@ -1,0 +1,18 @@
+{% extends "renter/base.html.twig" %}
+
+{% block body_class %}effect mainnav-lg navbar-fixed mainnav-fixed renter-checkin{% endblock %}
+
+{% block body %}
+    {% include 'renter/components/header/header.html.twig' %}
+
+    <div class="boxed">
+        <div id="app">
+            <div id="page-content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+
+    </div>
+
+    {% include 'renter/components/footer/footer.html.twig' %}
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "rep/layout.html.twig" %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 34px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 32px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #999;
+            cursor: pointer;
+            margin-top: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear span {
+            position: absolute;
+            top: 0;
+            right: 10px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+            color: #333;
+        }
+
+        .select2-dropdown {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px;
+        }
+
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: #e8e8e8;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-heading">
+            <h3 class="panel-title">
+                Create Incident
+            </h3>
+        </div>
+        <div class="panel-body">
+            {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+             <h4>Booking Reeference</h4>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        {{ form_label(form.bookingRef) }}
+                        {{ form_widget(form.bookingRef) }}
+                        {{ form_errors(form.bookingRef) }}
+                    </div>
+                </div>
+            </div>
+            <h4>Purpose of reporting</h4>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        {{ form_label(form.reason) }}
+                        {{ form_widget(form.reason) }}
+                        {{ form_errors(form.reason) }}
+                    </div>
+                </div>
+            </div>
+
+            <h4>Content</h4>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        {{ form_label(form.content) }}
+                        {{ form_widget(form.content) }}
+                        {{ form_errors(form.content) }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row text-right">
+                <div class="panel-body col-12">
+                    <a href="{{ path('incident_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                    <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                </div>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Helper function to format amounts
+            function formatAmount(amount) {
+                if (!amount && amount !== 0) return 'Rs 0.00';
+                return 'Rs ' + parseFloat(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            }
+
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+                language: {
+                    noResults: function () {
+                        return "No results found";
+                    },
+                    searching: function () {
+                        return "Searching...";
+                    }
+                }
+            });
+            // Auto-populate booking data when selection changes
+            $('#{{ form.bookingRef.vars.id }}').on('change', function () {
+                const bookingRef = $(this).val();
+                if (bookingRef) {
+                    fetch(`{{ path('admin_payment_link_booking_data', {'bookingRef': '__REF__'}) }}`.replace('__REF__', bookingRef))
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Error:', data.error);
+                                return;
+                            }
+                            console.log('change bookingRef', data);
+
+                            // Populate customer info fields
+                            $('#payment_link_form_customerName').text(data.customerName);
+                            $('#payment_link_form_customerEmail').text(data.customerEmail);
+
+                            // Populate amount fields
+                            $('#payment_link_form_rentalAmount').text(formatAmount(data.rentalAmount));
+                            $('#payment_link_form_serviceAmount').text(formatAmount(data.serviceAmount));
+                            $('#payment_link_form_insuranceAmount').text(formatAmount(data.insuranceAmount));
+
+                        })
+                        .catch(error => {
+                            console.error('Error fetching booking data:', error);
+                        });
+                }
+            });
+        });
+    </script>
+{% endblock %}

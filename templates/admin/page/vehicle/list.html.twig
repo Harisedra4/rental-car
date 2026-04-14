@@ -1,0 +1,174 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">VEHICLE LISTING</h3></div>
+                        <div class="col-md-6">
+                            <a href="{{ path('admin_vehicle_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">ADD NEW</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('admin_vehicle_list') }}">
+                            <div class="form-group" style="margin-left: 0;">
+                                <div class="input-group date">
+                                    <label for="filter-model" class="text-bold">MODEL</label>
+                                    <select class="form-control select2" name="filter-model" id="filter-model">
+                                        <option value="">SELECT MODEL</option>
+                                        {% for itemId, label in legacyModels %}
+                                            <option value="{{ itemId }}" {% if itemId == filters.modelId %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-number">
+                                    <label for="filter-number" class="text-bold">NUMBER</label>
+                                    <input type="text" class="form-control" name="number"
+                                           placeholder="SEARCH NUMBER"
+                                           value="{% if filters.number is not empty %}{{ filters.number }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-rcfa" class="text-bold">RCFA</label>
+                                    <select class="form-control select2" name="filter-rcfa" id="filter-rcfa">
+                                        <option value="">SELECT RCFA</option>
+                                        {% for bl in businessLeads %}
+                                            <option value="{{ bl.id }}" {% if bl.id == filters.rcfaId %}selected{% endif %}>{{ bl.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-supplier" class="text-bold">SUPPLIER</label>
+                                    <select class="form-control select2" name="filter-supplier" id="filter-supplier">
+                                        <option value="">SELECT SUPPLIER</option>
+                                        {% for supplier in suppliers %}
+                                            <option value="{{ supplier.id }}" {% if supplier.id == filters.supplierId %}selected{% endif %}>{{ supplier.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row"></div>
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle"
+                           data-page-size="{{ pagination.totalPages }}">
+                        <thead>
+                        <tr>
+                            <th class="text-center">IMAGE</th>
+                            <th>MODEL</th>
+                            <th>NUMBER</th>
+                            <th>RCFA</th>
+                            <th>SUPPLIER</th>
+                            <th>LUGGAGE CAPACITY</th>
+                            <th>INSURANCE RENEWAL DATE</th>
+{#                            <th class="text-center">STATUS</th>#}
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for vehicle in pagination.items %}
+                            <tr>
+                                <td class="text-center"><img style="height: 60px" src="https://www.rentalcars-mauritius.com/wp-content/uploads/CarRentalGallery/thumb_{{ vehicle.legacyModel.itemImage1  }}" alt=""></td>
+                                <td>{{ vehicle.legacyModel }}</td>
+                                <td>{{ vehicle.number }}</td>
+                                <td>
+                                    {% if vehicle.businessLead %}
+                                        <span>{{ vehicle.businessLead.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">Not assigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if vehicle.supplier %}
+                                        <span>{{ vehicle.supplier.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ vehicle.legacyModel.maxLuggage }}</td>
+                                <td>
+                                    {% if vehicle.insuranceRenewalDate is not null %}
+                                        {{ vehicle.insuranceRenewalDate|date('d/m/Y') }}
+                                    {% endif %}
+                                </td>
+{#                                <td class="text-center">#}
+{#                                    <span class="label label-table label-{{ vehicle.statusClass }}">{{ vehicle.statusLabel }}</span>#}
+{#                                </td>#}
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ url('admin_vehicle_show', {'vehicle': vehicle.id}) }}">View</a></li>
+                                            <li><a href="{{ url('admin_vehicle_edit', {'vehicle': vehicle.id}) }}">Edit</a></li>
+                                            <li><a href="{{ url('admin_vehicle_delete', {'vehicle': vehicle.id}) }}">Delete</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% include 'components/list/_pagination.html.twig' with {pagination: pagination, colspan: 8} %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%'
+            });
+        });
+    </script>
+{% endblock %}

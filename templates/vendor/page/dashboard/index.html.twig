@@ -1,0 +1,15 @@
+{% extends "vendor/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <h2 class="success-title">Hello {{ app.user.vendorName }}</h2>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="text-center btn-container">
+                <p>Scan the QR CODE present of the customer agreement form to log transaction amount.</p>
+                <a href="{{ path('vendor_logout') }}" class="btn btn-info btn-lg">LOG OUT</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

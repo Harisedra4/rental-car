@@ -1,0 +1,33 @@
+<div class="panel panel-latestStats">
+    <div class="panel-heading">
+        <h3 class="panel-title">LATEST BOOKINGS</h3>
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Renter</th>
+                    <th>Car</th>
+                    <th>Booking Date</th>
+                    <th>Pickup Date</th>
+                    <th>Return Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code }) }}">{{ booking.bookingReference.code }}</a></td>
+                            <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code }) }}">{{ booking.renter.lastname }} {{ booking.renter.firstname }}</a></td>
+                            <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code }) }}">{{ booking.car.make }} {{ booking.car.model }}</a></td>
+                            <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code }) }}">{{ booking.bookingDate | date('d-m-Y') }}</a></td>
+                            <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code }) }}">{{ booking.bookingPickup.date | date('d-m-Y') }}</a></td>
+                            <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code }) }}">{{ booking.bookingReturn.date | date('d-m-Y') }}</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

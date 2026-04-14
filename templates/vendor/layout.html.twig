@@ -1,0 +1,28 @@
+{% extends "vendor/base.html.twig" %}
+
+{% block body_class %}effect mainnav-lg navbar-fixed mainnav-fixed vendor-dashboard{% endblock %}
+
+{% block body %}
+    {% include 'vendor/components/header/header.html.twig' %}
+
+    <div class="boxed">
+        <div id="">
+            <div id="page-content">
+                <div class="row">
+                    <div class="col-md-12">
+                        <section class="panel text-center">
+                            <div class="panel-body success-content">
+                                <div class="main-content">
+                                    {% block content %}{% endblock %}
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {% include 'vendor/components/footer/footer.html.twig' %}
+{% endblock %}

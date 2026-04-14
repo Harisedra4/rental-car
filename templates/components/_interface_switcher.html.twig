@@ -1,0 +1,14 @@
+{% if has_multiple_interfaces() %}
+    {% set currentInterface = get_current_interface(app.request.attributes.get('_route')) %}
+    {% set availableInterfaces = get_available_interfaces() %}
+    <li class="menu-has-dropdown">
+        <a href="#"><i class="fa fa-user"></i> AS {{ currentInterface ? currentInterface.label : 'Unknown' }}</a>
+        <ul class="dropdown-menu">
+            {% for interface in availableInterfaces %}
+                <li>
+                    <a href="{{ path(interface.routeName) }}">{{ interface.label }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </li>
+{% endif %}

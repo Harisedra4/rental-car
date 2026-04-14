@@ -1,0 +1,116 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">MERCHANT LISTING</h3></div>
+                        <div class="col-md-6">
+                            <a href="{{ path('admin_vendor_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">CREATE NEW MERCHANT</a>
+                            <a href="{{ path('admin_vendor_category_list') }}" class="pull-right btn btn-primary btn-lg btn-create-new">BUSINESS CATEGORIES</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>CODE</th>
+                            <th>ACTIVITY</th>
+                            <th>REGION</th>
+                            <th class="text-center">DISCOUNT (%)</th>
+                            <th class="text-center">STATUS</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for vendor in vendors.items %}
+                            <tr>
+                                <td><a href="{{ url('admin_vendor_view', {'vendor': vendor.id}) }}" class="text-warning text-bold">{{ vendor.name }}</a></td>
+                                <td><a href="{{ url('admin_vendor_view', {'vendor': vendor.id}) }}" class="text-warning text-bold">{{ vendor.code }}</a></td>
+                                <td>{{ vendor.activity }}</td>
+                                <td>{{ vendor.region }}</td>
+                                <td class="text-center">{{ vendor.discountPercentage }}%</td>
+                                {% if vendor.isActive %}
+                                    <td class="text-center"><span class="label label-table label-success">Active</span></td>
+                                {% else %}
+                                    <td class="text-center"><span class="label label-table label-danger">Blocked</span></td>
+                                {% endif %}
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ url('admin_vendor_view', {'vendor': vendor.id}) }}">View</a></li>
+                                            <li><a href="{{ url('admin_vendor_edit', {'vendor': vendor.id}) }}">Edit</a></li>
+                                            <li><a href="{{ url('admin_vendor_delete', {'vendor': vendor.id}) }}">Delete</a></li>
+                                            <li>
+                                                <a href="{{ url('admin_vendor_toogle_status', {'vendor': vendor.id}) }}">
+                                                    {% if vendor.isActive %}
+                                                        Block
+                                                    {% else %}
+                                                        Activate
+                                                    {% endif %}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% if vendors.getTotalPages > 1 %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="7">
+                                    <div class="text-right">
+                                        <ul class="pagination">
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_list', {'page': vendors.getFirstPage }) }}">«</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_list', {'page': vendors.getPreviousPage }) }}">‹</a>
+                                            </li>
+                                            {% if vendors.getCurrentPage != vendors.getFirstPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_vendor_list', {'page': vendors.getPreviousPage }) }}">{{ vendors.getPreviousPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page active">
+                                                <a href="{{ path('admin_vendor_list', {'page': vendors.getCurrentPage }) }}">{{ vendors.getCurrentPage }}</a>
+                                            </li>
+                                            {% if vendors.getCurrentPage != vendors.getLastPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_vendor_list', {'page': vendors.getNextPage }) }}">{{ vendors.getNextPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_list', {'page': vendors.getNextPage }) }}">›</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_list', {'page': vendors.getLastPage }) }}">»</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

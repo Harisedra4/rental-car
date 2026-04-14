@@ -1,0 +1,236 @@
+{% extends "admin/layout.html.twig" %}
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css"/>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">VEHICLE FORM</h3>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+                <div class="row">
+                    <div class="col-sm-2"></div>
+                    <div class="col-sm-8">
+                        {% if not form.vars.valid %}
+                            <div class="alert alert-danger">
+                                <ul>
+                                    {% for child in form.children %}
+                                        {% for error in child.vars.errors %}
+                                            <li><strong>{{ child.vars.name | title }}</strong> {{ error.message }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="form-group">
+                            {{ form_label(form.number) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.number) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.model) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.model) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="supplier">
+                            {{ form_label(form.supplier) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.supplier) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="businessLead">
+                            {{ form_label(form.businessLead) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.businessLead) }}
+                                {% if form.businessLead.vars.help %}
+                                    <small class="help-block">{{ form.businessLead.vars.help }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group" id="information">
+                            {{ form_label(form.information) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.information) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="insuranceRenewalDate">
+                            {{ form_label(form.insuranceRenewalDate) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.insuranceRenewalDate) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="roadTaxRenewal">
+                            {{ form_label(form.roadTaxRenewal) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.roadTaxRenewal) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="fitnessTestDate">
+                            {{ form_label(form.fitnessTestDate) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.fitnessTestDate) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="psvlRenewal">
+                            {{ form_label(form.psvlRenewal) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.psvlRenewal) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.status) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.status) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if vehicle and vehicle.id %}
+                {# Section Blocking Periods #}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel">
+                            <div class="panel-heading">
+                                <div class="row">
+                                    <div class="col-md-6"><h3 class="panel-title">BLOCKING PERIODS</h3></div>
+                                    <div class="col-md-6">
+                                            <a href="{{ path('admin_vehicle_blocking_period_new', {'vehicle': vehicle.id}) }}"
+                                               class="pull-right btn btn-info btn-lg btn-create-new">ADD BLOCKING PERIOD</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <table id="blocking-periods-table" class="table table-bordered table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Created At</th>
+                                        <th>Updated At</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% if vehicle and vehicle.blockingPeriods is defined %}
+                                        {% for blockingPeriod in vehicle.blockingPeriods %}
+                                            <tr>
+                                                <td>{{ blockingPeriod.startDate|date('d/m/Y') }}</td>
+                                                <td>{{ blockingPeriod.endDate|date('d/m/Y') }}</td>
+                                                <td>{{ blockingPeriod.createdAt|date('d/m/Y H:i') }}</td>
+                                                <td>{{ blockingPeriod.updatedAt|date('d/m/Y H:i') }}</td>
+                                                <td class="text-center">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-primary">Action</button>
+                                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon"
+                                                                data-toggle="dropdown" type="button">
+                                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu">
+                                                            <li>
+                                                                <a href="{{ path('admin_vehicle_blocking_period_show', {item: blockingPeriod.id}) }}">View</a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="{{ path('admin_vehicle_blocking_period_edit', {item: blockingPeriod.id}) }}">Edit</a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="{{ path('admin_vehicle_blocking_period_delete', {item: blockingPeriod.id}) }}"
+                                                                   onclick="return confirm('Are you sure you want to delete this blocking period?');">
+                                                                    Delete
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="4" class="text-center">No blocking periods found.</td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="4" class="text-center">No blocking periods found.</td>
+                                        </tr>
+                                    {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <a href="{{ path('admin_vehicle_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2();
+        })
+    </script>
+    {% if vehicle and vehicle.blockingPeriods is defined and vehicle.blockingPeriods is not empty%}
+    <script>
+        $(document).ready(function () {
+            // Initialize DataTable for blocking periods
+            $('#blocking-periods-table').DataTable({
+                "pageLength": 10,
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                "order": [[0, "desc"]], // Sort by start date descending
+                "columnDefs": [
+                    {
+                        "targets": [4], // Actions column
+                        "orderable": false,
+                        "searchable": false
+                    }
+                ],
+                "language": {
+                    "lengthMenu": "Show _MENU_ entries per page",
+                    "zeroRecords": "No blocking periods found",
+                    "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                    "infoEmpty": "Showing 0 to 0 of 0 entries",
+                    "infoFiltered": "(filtered from _MAX_ total entries)",
+                    "search": "Search:",
+                    "paginate": {
+                        "first": "First",
+                        "last": "Last",
+                        "next": "Next",
+                        "previous": "Previous"
+                    }
+                }
+            });
+        });
+    </script>
+    {% endif %}
+{% endblock %}

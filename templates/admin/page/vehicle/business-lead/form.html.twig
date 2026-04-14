@@ -1,0 +1,93 @@
+{% extends "admin/layout.html.twig" %}
+
+{% form_theme form 'admin/form/fields/file_upload.html.twig' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">{% if form.vars.data.id %}EDIT{% else %}NEW{% endif %} RENTAL CAR FULFILLMENT AGENT</h3>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+                <div class="row">
+                    <div class="col-sm-2"></div>
+                    <div class="col-sm-8">
+                        {% if not form.vars.valid %}
+                            <div class="alert alert-danger">
+                                <ul>
+                                    {% for child in form.children %}
+                                        {% for error in child.vars.errors %}
+                                            <li><strong>{{ child.vars.name | title }}</strong> {{ error.message }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="form-group">
+                            {{ form_label(form.name) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.name) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.companyRepresentative) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.companyRepresentative) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.businessAddress) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.businessAddress) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.phone) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.phone) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.email) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.email) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.plainPassword) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.plainPassword) }}
+                                {% if form.plainPassword.vars.help is defined and form.plainPassword.vars.help %}
+                                    <span class="help-block">{{ form.plainPassword.vars.help }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.brnFile) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.brnFile) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <a href="{{ path('admin_business_lead_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

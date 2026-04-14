@@ -1,0 +1,51 @@
+<div class="panel">
+    <div class="panel-heading">
+        <h4 class="panel-title">SEARCH BOOKING</h4>
+    </div>
+    <div class="panel-body">
+        <div class="filters pull-left">
+            <form class="form-inline" method="GET" action="{{ path('admin_bookings_list') }}">
+                <div class="form-group" style="margin-left: 0;">
+                    <div class="input-group date" id="filter-keyword">
+                        <label for="filter-keyword" class="text-bold">BOOKING REFERENCE</label>
+                        <input type="text" class="form-control" name="keyword" placeholder="SEARCH BOOKING REFERENCE">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-group date">
+                        <label for="filter-renter" class="text-bold">RENTER</label>
+                        <select class="form-control" name="filter-renter" id="filter-renter">
+                            <option value="">SELECT RENTER</option>
+                            {% for renter in renters %}
+                                <option value="{{ renter.id }}">{{ renter.lastName }} {{ renter.firstName }} </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-group date" id="filter-booked-date">
+                        <label for="filter-booked-date" class="text-bold">BOOKING DATE</label>
+                        <input type="text" class="form-control" name="booked-date" placeholder="BOOKED ON">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group date" id="filter-pickup-date">
+                        <label for="filter-pickup-date" class="text-bold">PICKUP DATE</label>
+                        <input type="text" class="form-control" name="pickup-date" placeholder="PICKUP ON">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group date" id="filter-return-date">
+                        <label for="filter-return-date" class="text-bold">RETURN DATE</label>
+                        <input type="text" class="form-control" name="return-date" placeholder="RETURN ON">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-info" type="submit">SEARCH</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

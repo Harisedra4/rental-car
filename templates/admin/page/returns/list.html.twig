@@ -1,0 +1,118 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">CHECK IN / RETURNS</h3>
+                </div>
+                <div class="panel-body">
+
+                    <div class="filters pull-right">
+                        <form class="form-inline" method="GET">
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-date-from">
+                                    <label for="filter-date-from" class="text-bold">FROM</label>
+                                    <input type="text" class="form-control" name="date-from" placeholder="PERIOD FROM" value="{% if dateFrom is not empty %}{{ dateFrom }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-date-to">
+                                    <label for="filter-date-to" class="text-bold">TO</label>
+                                    <input type="text" class="form-control" name="date-to" placeholder="PERIOD TO" value="{% if dateTo is not empty %}{{ dateTo }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row"></div>
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>REFERENCE</th>
+                            <th>RENTER</th>
+                            <th>PICK-UP</th>
+                            <th>RETURN</th>
+                            <th>BOOKED ON</th>
+                            <th>STATUS</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking.legacyBooking.bookingReference.code }}</td>
+                                <td>
+                                    {{ booking.legacyBooking.renter.title }} {{ booking.legacyBooking.renter.lastName }}  {{ booking.legacyBooking.renter.firstName }}
+                                </td>
+                                <td>
+                                    {{ booking.legacyBooking.bookingPickup.date | date('d M Y') }} <br>
+                                    {{ booking.legacyBooking.bookingPickup.location }}
+                                </td>
+                                <td>
+                                    {{ booking.legacyBooking.bookingReturn.date | date('d M Y') }} <br>
+                                    {{ booking.legacyBooking.bookingReturn.location }}
+                                </td>
+                                <td>{{ booking.legacyBooking.bookingDate | date('d M Y') }}</td>
+
+                                {% if booking.legacyBooking.isBlock %}
+                                    <td class="text-center"><span class="label label-table label-danger">Blocked</span></td>
+                                {% elseif booking.legacyBooking.isCancelled %}
+                                    <td class="text-center"><span class="label label-table label-warning">Canceled</span></td>
+                                {% elseif booking.booking is empty %}
+                                    <td class="text-center"><span class="label label-table label-info">Awaiting <br/> Check-in</span></td>
+                                {% elseif booking.booking.pickup is empty %}
+                                    <td class="text-center"><span class="label label-table label-primary">Awaiting <br/> Pick-up</span></td>
+                                {% elseif booking.booking.returns is not empty%}
+                                    <td class="text-center"><span class="label label-table label-success">Returned</span></td>
+                                {% else %}
+                                    <td class="text-center"><span class="label label-table label-primary">Out</span></td>
+                                {% endif %}
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ path('admin_bookings_edit', {'bookingRef': booking.legacyBooking.bookingReference.code}) }}">Edit</a></li>
+                                            <li><a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code}) }}">View</a></li>
+                                            {% if not booking.legacyBooking.isBlock  and not booking.legacyBooking.isCancelled and booking.booking is not empty and booking.booking.pickup is not empty %}
+                                                {% if booking.booking.returns is empty  %}
+                                                    <li><a href="{{ path('admin_return_create', {'bookingRef': booking.legacyBooking.bookingReference.code}) }}">Check In</a></li>
+                                                {% else %}
+                                                    <li><a href="{{ path('admin_return_update', {'bookingRef': booking.legacyBooking.bookingReference.code, 'returnId': booking.booking.returns.id }) }}">Check In</a></li>
+                                                {% endif %}
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if bookings is empty %}
+                        <p><em>No returns found</em></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

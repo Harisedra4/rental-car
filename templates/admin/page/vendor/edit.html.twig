@@ -1,0 +1,187 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">EDIT MERCHANT</h3>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+                    <div class="row">
+                        <div class="col-sm-2"></div>
+                        <div class="col-sm-8">
+                            {% if not form.vars.valid %}
+                                <div class="alert alert-danger">
+                                    <ul>
+                                        {% for child in form.children %}
+                                            {%for error in child.vars.errors%}
+                                                <li><strong>{{ child.vars.name | title }}</strong> {{error.message}}</li>
+                                            {%endfor%}
+                                        {%endfor%}
+                                    </ul>
+                                </div>
+                            {%endif%}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <div class="form-group">
+                                {{ form_label(form.name, 'Name', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Name'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.description, 'Description', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.description, {'attr': {'class': 'form-control', 'placeholder': 'Description'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.activity, 'Business Category', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.activity, {'attr': {'class': 'form-control', 'placeholder': 'Business Category'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.discountPercentage, 'Discount Percentage', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.discountPercentage, {'attr': {'class': 'form-control', 'placeholder': 'Discount Percentage'}}) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <div class="form-group">
+                                {{ form_label(form.phone, 'Phone', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.phone, {'attr': {'class': 'form-control', 'placeholder': 'Phone'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.website, 'Website', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.website, {'attr': {'class': 'form-control', 'placeholder': 'Website'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.address, 'Address', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.address, {'attr': {'class': 'form-control', 'placeholder': 'Address'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.region, 'Region', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.region, {'attr': {'class': 'form-control', 'placeholder': 'Region'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.latitude, 'Latitude', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.latitude, {'attr': {'class': 'form-control', 'placeholder': 'Latitude'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.longitude, 'Longitude', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.longitude, {'attr': {'class': 'form-control', 'placeholder': 'Longitude'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.placeId, 'Google Place CID', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.placeId, {'attr': {'class': 'form-control', 'placeholder': 'Google Place CID'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.bookingUrl, 'Booking URL', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.bookingUrl, {'attr': {'class': 'form-control', 'placeholder': 'Booking URL'}}) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursMonday, 'Opening Hours for Monday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursMonday, {'attr': {'class': 'form-control', 'placeholder': 'Monday'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursTuesday, 'Opening Hours for Tuesday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursTuesday, {'attr': {'class': 'form-control', 'placeholder': 'Tuesday'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursWednesday, 'Opening Hours for Wednesday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursWednesday, {'attr': {'class': 'form-control', 'placeholder': 'Wednesday'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursThursday, 'Opening Hours for Thursday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursThursday, {'attr': {'class': 'form-control', 'placeholder': 'Thursday'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursFriday, 'Opening Hours for Friday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursFriday, {'attr': {'class': 'form-control', 'placeholder': 'Friday'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursSaturday, 'Opening Hours for Saturday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursSaturday, {'attr': {'class': 'form-control', 'placeholder': 'Saturday'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.openingHoursSunday, 'Opening Hours for Sunday', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                <div class="col-sm-9">
+                                    {{ form_widget(form.openingHoursSunday, {'attr': {'class': 'form-control', 'placeholder': 'Sunday'}}) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-footer text-right">
+                        <div class="row">
+                            <div class="panel-body col-md-8">
+                                <a href="{{ path('admin_vendor_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                                <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                            </div>
+                        </div>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

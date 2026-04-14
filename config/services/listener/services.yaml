@@ -1,0 +1,10 @@
+services:
+  App\EventListener\VehicleOccupationListener:
+    tags:
+      -
+        name: 'doctrine.orm.entity_listener'
+        event: 'postPersist'
+        entity: 'App\Entity\Vehicle\VehicleOccupation'
+        method: 'postPersist'
+    arguments:
+      [ '@App\Service\Vehicle\VehicleOccupationService' ]

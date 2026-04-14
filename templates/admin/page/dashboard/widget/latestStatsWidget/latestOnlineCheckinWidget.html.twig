@@ -1,0 +1,31 @@
+<div class="panel panel-latestStats">
+    <div class="panel-heading">
+        <h3 class="panel-title">RECENT ONLINE CHECK-IN</h3>
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Online Check-in</th>
+                    <th>Driver</th>
+                    <th>Phone</th>
+                    <th>Country</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.reference}) }}">{{ booking.reference }}</a></td>
+                        <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.reference}) }}">{{ booking.updatedAt | date('d-m-Y') }}</a></td>
+                        <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.reference}) }}">{{ booking.drivers.0.lastname }} {{ booking.drivers.0.firstname }}</a></td>
+                        <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.reference}) }}">{{ booking.drivers.0.phone }}</a></td>
+                        <td><a href="{{ path('admin_bookings_view', {'bookingRef': booking.reference}) }}">{{ booking.drivers.0.country | title }}</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

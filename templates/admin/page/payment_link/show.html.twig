@@ -1,0 +1,162 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-heading">
+        <h3 class="panel-title">Payment Link Details - {{ paymentLink.bookingRef }}</h3>
+        <div class="panel-actions">
+            <a href="{{ path('admin_payment_link_edit', {'paymentLink': paymentLink.id}) }}" class="btn btn-warning">
+                <i class="fa fa-edit"></i> Edit
+            </a>
+            <a href="{{ path('admin_payment_link_list') }}" class="btn btn-default">
+                <i class="fa fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h4>Booking Information</h4>
+                <table class="table table-striped">
+                    <tr>
+                        <th>Booking Reference:</th>
+                        <td>{{ paymentLink.bookingRef }}</td>
+                    </tr>
+                    <tr>
+                        <th>Customer Name:</th>
+                        <td>{{ paymentLink.booking.renter }}</td>
+                    </tr>
+                    <tr>
+                        <th>Customer Phone:</th>
+                        <td>{{ paymentLink.booking.renter.phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date Out:</th>
+                        <td>{{ paymentLink.booking and paymentLink.booking.pickupDate ? paymentLink.booking.pickupDate|date('d/m/Y H:i') : 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date In:</th>
+                        <td>{{ paymentLink.booking and paymentLink.booking.returnDate ? paymentLink.booking.returnDate|date('d/m/Y H:i') : 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if paymentLink.isActive %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Created:</th>
+                        <td>{{ paymentLink.createdAt|date('d/m/Y H:i') }}</td>
+                    </tr>
+                </table>
+            </div>
+{#            <div class="col-md-6">#}
+{#                <h4>Payment Links</h4>#}
+{#                <table class="table table-striped">#}
+{#                    <tr>#}
+{#                        <th>Rental Payment:</th>#}
+{#                        <td>#}
+{#                            {% if paymentLink.rentalAmount %}#}
+{#                                <strong>€{{ paymentLink.rentalAmount|number_format(2) }}</strong><br>#}
+{#                                {% if paymentLink.rentalPaymentLink %}#}
+{#                                    <a href="{{ paymentLink.rentalPaymentLink }}" target="_blank" class="btn btn-sm btn-outline-primary">#}
+{#                                        <i class="fa fa-external-link"></i> Open Link#}
+{#                                    </a>#}
+{#                                {% else %}#}
+{#                                    <span class="text-muted">No link configured</span>#}
+{#                                {% endif %}#}
+{#                            {% else %}#}
+{#                                <span class="text-muted">Not configured</span>#}
+{#                            {% endif %}#}
+{#                        </td>#}
+{#                    </tr>#}
+{#                    <tr>#}
+{#                        <th>Service Payment:</th>#}
+{#                        <td>#}
+{#                            {% if paymentLink.serviceAmount %}#}
+{#                                <strong>€{{ paymentLink.serviceAmount|number_format(2) }}</strong><br>#}
+{#                                {% if paymentLink.servicePaymentLink %}#}
+{#                                    <a href="{{ paymentLink.servicePaymentLink }}" target="_blank" class="btn btn-sm btn-outline-primary">#}
+{#                                        <i class="fa fa-external-link"></i> Open Link#}
+{#                                    </a>#}
+{#                                {% else %}#}
+{#                                    <span class="text-muted">No link configured</span>#}
+{#                                {% endif %}#}
+{#                            {% else %}#}
+{#                                <span class="text-muted">Not configured</span>#}
+{#                            {% endif %}#}
+{#                        </td>#}
+{#                    </tr>#}
+{#                    <tr>#}
+{#                        <th>Insurance Deposit:</th>#}
+{#                        <td>#}
+{#                            {% if paymentLink.insuranceAmount %}#}
+{#                                <strong>€{{ paymentLink.insuranceAmount|number_format(2) }}</strong><br>#}
+{#                                {% if paymentLink.insurancePaymentLink %}#}
+{#                                    <a href="{{ paymentLink.insurancePaymentLink }}" target="_blank" class="btn btn-sm btn-outline-primary">#}
+{#                                        <i class="fa fa-external-link"></i> Open Link#}
+{#                                    </a>#}
+{#                                {% else %}#}
+{#                                    <span class="text-muted">No link configured</span>#}
+{#                                {% endif %}#}
+{#                            {% else %}#}
+{#                                <span class="text-muted">Not configured</span>#}
+{#                            {% endif %}#}
+{#                        </td>#}
+{#                    </tr>#}
+{#                </table>#}
+{#            </div>#}
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <h4>Public Payment Link</h4>
+                <div class="alert alert-info">
+                    <strong>Public URL:</strong>
+                    <div class="input-group mt-2">
+                        <input type="text" 
+                               class="form-control" 
+                               value="{{ url('public_payment_link', {'uuid': paymentLink.uuid}) }}" 
+                               readonly>
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary copy-btn" 
+                                    data-clipboard-text="{{ url('public_payment_link', {'uuid': paymentLink.uuid}) }}">
+                                <i class="fa fa-copy"></i> Copy
+                            </button>
+                            <a href="{{ url('public_payment_link', {'uuid': paymentLink.uuid}) }}" 
+                               target="_blank" 
+                               class="btn btn-primary">
+                                <i class="fa fa-external-link"></i> Preview
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Copy to clipboard functionality
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    copyButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const text = this.getAttribute('data-clipboard-text');
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const originalIcon = this.innerHTML;
+                this.innerHTML = '<i class="fa fa-check text-success"></i>';
+                setTimeout(() => {
+                    this.innerHTML = originalIcon;
+                }, 2000);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

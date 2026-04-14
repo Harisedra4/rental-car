@@ -1,0 +1,295 @@
+<div id="tab-detail" class="tab-pane fade active in">
+    <div class="col-md-6">
+        <div class="panel">
+            <h4>RENTER INFORMATION</h4>
+            <div class="panel-body">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td class="text-bold"> Name:</td>
+                        <td>{{ booking.renter.surname }} {{ booking.renter.otherName }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Address:</td>
+                        <td>
+                            {{ booking.renter.street }}<br/>
+                            {{ booking.renter.city }}<br/>
+                            {{ booking.renter.country }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Phone Number:</td>
+                        <td>{{ booking.renter.phone }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Email:</td>
+                        <td>{{ booking.renter.email }} </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <h4>BOOKING DETAILS</h4>
+            <div class="panel-body">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td class="text-bold">Reference :</td>
+                        <td>{{ booking.reference }} </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Pickup Date & Time:</td>
+                        <td>{{ booking.pickupDate | date('d M Y H:i') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Pickup Location:</td>
+                        <td>{{ booking.pickupLocation }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Flight :</td>
+                        <td>{{ booking.flight }} </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Return Date & Time:</td>
+                        <td>{{ booking.returnDate | date('d M Y H:i') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Return Location:</td>
+                        <td>{{ booking.returnLocation }}</td>
+                    </tr>
+                    <tr class="text-bold">
+                        <td>Car:</td>
+                        {% if booking.legacyCar %}
+                            <td>{{ booking.legacyCar.manufacturer.manufacturerTitle }} {{ booking.legacyCar.modelName }}</td>
+                        {% else %}
+                            <td>No car information</td>
+                        {% endif %}
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="panel">
+            <h4>Billing</h4>
+            <div class="panel-body">
+                <div class="row">
+                    {% if booking.billing %}
+
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table class="table table-condensed">
+                                    <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Days</th>
+                                        <th class="text-center">Unit</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-center">Cash MUR</th>
+                                        <th class="text-center">Cash EUR</th>
+                                        <th class="text-center">POS</th>
+                                        <th class="text-center">Online</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for line in booking.billing.items %}
+                                        <tr>
+                                            <td>{{ line.itemLabel }}</td>
+                                            <td class="text-center">{{ line.days ?? '—' }}</td>
+                                            <td class="text-center">{{ line.unitPrice }}</td>
+                                            <td class="text-center">{{ line.quantity }}</td>
+                                            <td class="text-center">{{ line.amountCashMur }}</td>
+                                            <td class="text-center">{{ line.amountCashEur }}</td>
+                                            <td class="text-center">{{ line.amountPos }}</td>
+                                            <td class="text-center">{{ line.amountOnline }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    <tr>
+                                        <td colspan="4" class="text-right text-bold">EXTRAS SUBTOTAL</td>
+                                        <td class="text-center">{{ booking.billing.sumExtrasAmountCashMur|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.sumExtrasAmountCashEur|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.sumExtrasAmountPos|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.sumExtrasAmountOnline|number_format(2, '.', '') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-right text-bold">GRAND TOTAL</td>
+                                        <td class="text-center">{{ booking.billing.sumAmountCashMur|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.sumAmountCashEur|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.sumAmountPos|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.sumAmountOnline|number_format(2, '.', '') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-right text-bold">PAY NOW</td>
+                                        <td class="text-center">{{ booking.billing.getPayNowShareForChannel('mur')|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.getPayNowShareForChannel('eur')|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.getPayNowShareForChannel('pos')|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.getPayNowShareForChannel('online')|number_format(2, '.', '') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-right text-bold">PAY @ DESK</td>
+                                        <td class="text-center">{{ booking.billing.getPayAtDeskShareForChannel('mur')|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.getPayAtDeskShareForChannel('eur')|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.getPayAtDeskShareForChannel('pos')|number_format(2, '.', '') }}</td>
+                                        <td class="text-center">{{ booking.billing.getPayAtDeskShareForChannel('online')|number_format(2, '.', '') }}</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Grand total (tous canaux)</strong><br />
+                                {{ booking.billing.grandTotal|number_format(2, '.', '') }}
+                            </p>
+
+                            <p>
+                                <strong>% POS (sur Cash MUR)</strong><br />
+                                {{ booking.billing.paymentModeCardPercent ?? '—' }}
+                            </p>
+                            <p>
+                                <strong>% Online (sur Cash MUR)</strong><br />
+                                {{ booking.billing.paymentModeMobipaidPercent ?? '—' }}
+                            </p>
+                            <p>
+                                <strong>Taux FX (Cash MUR → Cash EUR)</strong><br />
+                                {{ booking.billing.paymentModeFxEuro ?? '—' }}
+                            </p>
+                            <p>
+                                <strong>% Pay Now</strong><br />
+                                {{ booking.billing.paymentModePayNowPercent ?? '—' }}
+                            </p>
+
+                            <p>
+                                <strong>Base disbursement (Cash MUR)</strong><br />
+                                {{ booking.billing.disbursementBaseCashMur|number_format(2, '.', '') }}
+                            </p>
+
+                            <p>
+                                <strong>RCFA Fee (%)</strong><br />
+                                {{ booking.billing.rcfaFee ?? '—' }} — {{ booking.billing.disbursementRcfaAmountCashMur|number_format(2, '.', '') }} MUR
+                            </p>
+
+                            <p>
+                                <strong>Digi platform %</strong><br />
+                                {{ booking.billing.digiPlatformPercent ?? '—' }} — {{ booking.billing.disbursementDigiAmountCashMur|number_format(2, '.', '') }} MUR
+                            </p>
+                            <p>
+                                <strong>Brand fee %</strong><br />
+                                {{ booking.billing.brandFeePercent ?? '—' }} — {{ booking.billing.disbursementBrandAmountCashMur|number_format(2, '.', '') }} MUR
+                            </p>
+
+                            <p>
+                                <strong>Deposit Amount (Pay Now Cash MUR)</strong><br />
+                                {{ booking.billing.depositAmount }}
+                            </p>
+
+                            <p>
+                                <strong>Payment @ Desk (Cash MUR)</strong><br />
+                                {{ booking.billing.paymentAtDesk }}
+                            </p>
+
+                            <p>
+                                <strong>Insurance Deposit Pre Authorised</strong><br />
+                                {{ booking.billing.insuranceDeposit }}
+                            </p>
+                        </div>
+                    {% else %}
+                        <p>No billing information</p>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+{#    <div class="col-md-12">#}
+{#        <div class="panel panel-default">#}
+{#            <h4>DRIVERS</h4>#}
+{#            <div class="pane-body">#}
+{#                {% if booking is not empty %}#}
+{#                    {% for driver in booking.drivers %}#}
+{#                        <div class="row">#}
+{#                            <div class="col-md-6">#}
+{#                                <table class="table table-bordered">#}
+{#                                    <tbody>#}
+{#                                    <tr>#}
+{#                                        <td class="text-bold"> Name:</td>#}
+{#                                        <td>{{ driver.firstName }} {{ driver.lastName }}</td>#}
+{#                                    </tr>#}
+{#                                    <tr>#}
+{#                                        <td class="text-bold">Address:</td>#}
+{#                                        <td>#}
+{#                                            {{ driver.address }}<br/>#}
+{#                                            {{ driver.city }}<br/>#}
+{#                                            {{ driver.country }}#}
+{#                                        </td>#}
+{#                                    </tr>#}
+{#                                    <tr>#}
+{#                                        <td class="text-bold">Phone Number:</td>#}
+{#                                        <td>{{ driver.phone }}</td>#}
+{#                                    </tr>#}
+{#                                    {% if driver.nicNumber is not empty %}#}
+{#                                        <tr>#}
+{#                                            <td class="text-bold"> Nic Number:</td>#}
+{#                                            <td>{{ driver.nicNumber }}</td>#}
+{#                                        </tr>#}
+{#                                        <tr>#}
+{#                                            <td class="text-bold">Driving License:</td>#}
+{#                                            <td>#}
+{#                                                {{ driver.drivingLicense }}#}
+{#                                            </td>#}
+{#                                        </tr>#}
+{#                                    {% else %}#}
+{#                                        <tr>#}
+{#                                            <td class="text-bold"> Local Address</td>#}
+{#                                            <td>{{ driver.localAddress }}</td>#}
+{#                                        </tr>#}
+{#                                        <tr>#}
+{#                                            <td class="text-bold">Passport:</td>#}
+{#                                            <td>#}
+{#                                                {{ driver.passportNumber }}#}
+{#                                            </td>#}
+{#                                        </tr>#}
+{#                                        <tr>#}
+{#                                            <td class="text-bold">Passport Expiry:</td>#}
+{#                                            <td>#}
+{#                                                {{ driver.passportExpiryMonth }} {{ driver.passportExpiryYear }}#}
+{#                                            </td>#}
+{#                                        </tr>#}
+{#                                    {% endif %}#}
+{#                                    </tbody>#}
+{#                                </table>#}
+{#                            </div>#}
+{#                            <div class="col-md-6">#}
+{#                                <h5>Uploaded Documents :</h5>#}
+
+{#                                {% if loop.index == 1 %}#}
+{#                                    {% for attachment in attachments.driver1 %}#}
+{#                                        <div class="col-sm-3">#}
+{#                                            <a href="{{ attachment.path }}" target="_blank">#}
+{#                                                <img src="{{ attachment.path }}" alt="{{ attachment.name }}" class="img-thumbnail">#}
+{#                                            </a>#}
+{#                                        </div>#}
+{#                                    {% endfor %}#}
+{#                                {% else %}#}
+{#                                    {% for attachment in attachments.driver2 %}#}
+{#                                        <div class="col-sm-3">#}
+{#                                            <a href="{{ attachment.path }}" target="_blank">#}
+{#                                                <img src="{{ attachment.path }}" alt="{{ attachment.name }}" class="img-thumbnail">#}
+{#                                            </a>#}
+{#                                        </div>#}
+{#                                    {% endfor %}#}
+{#                                {% endif %}#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    {% endfor %}#}
+{#                {% else %}#}
+{#                    <p>No Online booking</p>#}
+{#                {% endif %}#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+</div>

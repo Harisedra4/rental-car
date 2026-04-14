@@ -1,0 +1,92 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-5"><h3 class="panel-title">BUSINESS CATEGORY LISTING</h3></div>
+                        <div class="col-md-5">
+                            <a href="{{ path('admin_vendor_category_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">CREATE NEW BUSINESS CATEGORY</a>
+                            <a href="{{ path('admin_vendor_list') }}" class="pull-right btn btn-primary btn-lg btn-create-new">BACK</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for category in categories.items %}
+                            <tr>
+                                <td><a href="{{ url('admin_vendor_category_view', {'category': category.id}) }}" class="text-warning text-bold">{{ category.name }}</a></td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ url('admin_vendor_category_view', {'category': category.id}) }}">View</a></li>
+                                            <li><a href="{{ url('admin_vendor_category_edit', {'category': category.id}) }}">Edit</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% if categories.getTotalPages > 1 %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="7">
+                                    <div class="text-right">
+                                        <ul class="pagination">
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_category_list', {'page': categories.getFirstPage }) }}">«</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_category_list', {'page': categories.getPreviousPage }) }}">‹</a>
+                                            </li>
+                                            {% if categories.getCurrentPage != categories.getFirstPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_vendor_category_list', {'page': categories.getPreviousPage }) }}">{{ categories.getPreviousPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page active">
+                                                <a href="{{ path('admin_vendor_category_list', {'page': categories.getCurrentPage }) }}">{{ categories.getCurrentPage }}</a>
+                                            </li>
+                                            {% if categories.getCurrentPage != categories.getLastPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_vendor_category_list', {'page': categories.getNextPage }) }}">{{ categories.getNextPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_category_list', {'page': categories.getNextPage }) }}">›</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_vendor_category_list', {'page': categories.getLastPage }) }}">»</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="{{ asset('assets/plugins/jvectormap/jquery-jvectormap.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/jvectormap/jquery-jvectormap-world-mill-en.js') }}"></script>
+    <script src="{{ asset('assets/plugins/flot-charts/jquery.flot.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/flot-charts/jquery.flot.resize.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/flot-charts/jquery.flot.categories.js') }}"></script>
+
+    <script type="text/javascript">
+        if (typeof window.crm_booking_monthly_stats !== 'undefined') {
+            // Require Flot Charts
+            // -----------------------------------------------------------------
+            // http://www.flotcharts.org/
+            // =================================================================
+            var bookings = window.crm_booking_monthly_stats;
+
+            var plot = $.plot("#rent-monthly-stats", [{
+                label: 'Booking',
+                data: bookings,
+            }], {
+                series: {
+                    lines: {
+                        show: true,
+                        lineWidth: 2,
+                        fill: true
+                    },
+                    points: {
+                        show: true,
+                        lineWidth: 2,
+                        fill: true,
+                        fillColor: "#ffffff",
+                        symbol: "circle",
+                        radius: 5
+                    },
+                    shadowSize: 0 // Drawing is faster without shadows
+                },
+                colors: ['#29b7d3;'],
+                tooltip: true,
+                tooltipOpts: {
+                    defaultTheme: false
+                },
+                legend: {
+                    show: true,
+                    position: 'nw',
+                    margin: [15]
+
+                },
+                grid: {
+                    hoverable: true,
+                    clickable: true,
+                    tickColor: "#eeeeee",
+                    borderWidth: 1,
+                    borderColor: "#eeeeee"
+                },
+                xaxis: {
+                    mode: "categories"
+                }
+            });
+        }
+    </script>
+{% endblock %}
+
+{% block content %}
+    <div class="dashboard">
+        <div class="row">
+            <div class="col-md-12">
+                {{ render(controller(
+                    'App\\Controller\\Admin\\Dashboard\\SearchWidgetController::searchWidgetAction'
+                )) }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                {{ render(controller(
+                    'App\\Controller\\Admin\\Dashboard\\MonthlyGraphWidgetController::monthlyGraphWidgetAction'
+                )) }}
+            </div>
+            <div class="col-md-6">
+                {{ render(controller(
+                    'App\\Controller\\Admin\\Dashboard\\CurrentDayWidgetController::pickupAndReturnWidgetAction'
+                )) }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                {{ render(controller(
+                    'App\\Controller\\Admin\\Dashboard\\LatestStatsWidgetController::latestBookingsWidgetAction'
+                )) }}
+            </div>
+            <div class="col-md-6">
+                {{ render(controller(
+                    'App\\Controller\\Admin\\Dashboard\\LatestStatsWidgetController::latestOnlineCheckinWidgetAction'
+                )) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

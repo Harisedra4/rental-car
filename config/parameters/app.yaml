@@ -1,0 +1,12 @@
+parameters:
+    whatsapp.enabled: true  # Mettre à true quand configuré
+    whatsapp.provider: '%env(WHATSAPP_PROVIDER)%'
+    whatsapp.fallback_enabled: '%env(WHATSAPP_FALLBACK_ENABLED)%'
+    whatsapp.fallback_provider: '%env(WHATSAPP_FALLBACK_PROVIDER)%'
+    wasender.api_key: '%env(WASENDERAPI_API_KEY)%'
+    whatsapp.account_sid: '%env(TWILIO_ACCOUNT_SID)%'
+    whatsapp.auth_token: '%env(TWILIO_AUTH_TOKEN)%'
+    whatsapp.from_number: '%env(TWILIO_WHATSAPP_NUMBER)%'
+    # En APP_ENV=dev uniquement : si non vide, tous les envois Wasender (file async) vont à ce numéro E.164
+    whatsapp.dev_redirect_to: '%env(WHATSAPP_DEV_REDIRECT_TO)%'
+    mailer.from_address: '%env(MAILER_FROM_ADDRESS)%'

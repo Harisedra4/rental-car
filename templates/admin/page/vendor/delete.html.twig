@@ -1,0 +1,31 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">DELETE MERCHANT <span class="text-color-yellow">{{ vendor.name }} - {{ vendor.code }}</span></h3>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <p>Are you sure to delete merchant <strong>{{ vendor.name }} - {{ vendor.code }}</strong> and all the associated transactions?</p>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-center">
+                    <div class="row">
+                        <div class="panel-body col-md-12">
+                            <a href="{{ path('admin_vendor_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <button class="btn btn-info btn-lg" type="submit">CONFIRM DELETE</button>
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>Rental Agreement - {{ commonBooking.reference }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: DejaVu Sans, Arial, sans-serif;
+            font-size: 9px;
+            line-height: 1.15;
+            color: #000;
+            background-color: #ffffff;
+        }
+
+        .container {
+            margin: 0 auto;
+            width: 95%;
+            padding: 5px;
+        }
+
+        .two-column-layout {
+            width: 100%;
+        }
+
+        .two-column-layout td {
+            width: 49%;
+            vertical-align: top;
+            padding: 3px;
+        }
+
+        h3, h4, h5 {
+            font-family: DejaVu Sans, Arial, sans-serif;
+            margin: 2px 0;
+        }
+
+        h3 {
+            font-size: 11px;
+        }
+
+        h4 {
+            font-size: 10px;
+        }
+
+        h5 {
+            font-size: 9px;
+        }
+
+        p {
+            margin: 1px 0;
+            line-height: 1.1;
+        }
+
+        .header {
+            width: 100%;
+            margin-bottom: 3px;
+        }
+
+        .header table {
+            width: 100%;
+        }
+
+        .header td {
+            vertical-align: top;
+            padding: 2px;
+        }
+
+        .title-section {
+            background-color: #e6e6e6;
+            padding: 3px 5px;
+            margin: 3px 0 2px 0;
+            font-weight: bold;
+            font-size: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 3px;
+            table-layout: fixed;
+        }
+
+        .bordered {
+            border: 1px solid #e6e6e6;
+            margin-bottom: 10px;
+        }
+        div.bordered {
+            padding: 5px;
+        }
+
+        table.bordered td,
+        table.bordered th {
+            border: 1px solid #e6e6e6;
+            padding: 2px;
+        }
+
+        th {
+            background-color: #fff;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .font-light {
+            font-weight: 100;
+            font-family: DejaVu Sans, Arial, sans-serif;
+        }
+
+        .font-bold {
+            font-weight: bold;
+            font-family: DejaVu Sans, Arial, sans-serif;
+        }
+
+        .checkbox {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border: 1px solid #e6e6e6;
+            text-align: center;
+            line-height: 8px;
+            font-size: 7px;
+        }
+
+        .checkbox-checked {
+            background-color: #000;
+            color: #fff;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .qrcode {
+            max-width: 60px;
+            margin: 3px 0;
+        }
+
+        .car-diagram {
+            max-width: 140px;
+            margin: 3px auto;
+            display: block;
+        }
+
+        .insurance-text {
+            font-size: 9px;
+            text-align: justify;
+            margin: 2px 0;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .terms-section {
+            font-size: 8px;
+        }
+
+        .terms-section p {
+            margin: 1px 0;
+            line-height: 1.1;
+        }
+
+        .signature-line {
+            margin-top: 30px;
+            border-bottom: 1px solid #000;
+            width: 200px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    {% if commonBooking is not empty %}
+        <!-- Main content - Two columns -->
+        <table class="two-column-layout">
+            <tr>
+                <td style="padding-right: 10px;">
+                    <div style="text-align: center; width: 100%; min-height: 0px;">
+                    </div>
+                    <h4 class="title-section font-light text-center">RENTAL CAR FULFILLMENT AGENT</h4>
+                    {% if bookingInfo.vehicle and bookingInfo.vehicle.businessLead %}
+                        {% set rcfa = bookingInfo.vehicle.businessLead %}
+                        <table class="bordered">
+                            <tr>
+                                <td style="width: 30%;"><strong>Company Name:</strong></td>
+                                <td>{{ rcfa.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Address:</strong></td>
+                                <td>{{ rcfa.businessAddress }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ rcfa.phone }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ rcfa.email }}</td>
+                            </tr>
+                        </table>
+                    {% else %}
+                        <table class="bordered">
+                            <tr>
+                                <td style="width: 30%;"><strong>Company Name:</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Address:</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    {% endif %}
+                    <!-- RENTER DETAILS -->
+                    <div class="title-section font-light text-center">RENTER</div>
+                    <table class="bordered">
+                        <tr>
+                            <td style="width: 20%;"><strong>First Name:</strong></td>
+                            <td>{{ bookingInfo.renter.firstName }}</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;"><strong>Last Name:</strong></td>
+                            <td>{{ bookingInfo.renter.lastName }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ID Number:</strong></td>
+                            <td>{{ bookingInfo.renter.phone }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nationality:</strong></td>
+                            <td>{{ bookingInfo.renter.country }}</td>
+                        </tr>
+                    </table>
+                    <table class="bordered">
+                        <tr>
+                            <td style="width: 80%;"><strong>Passport Number</strong></td>
+                            <td><strong>Expiry Date</strong></td>
+                        </tr>
+                        <tr>
+                            <td>{% if commonBooking.drivers[0] is defined %}{{ commonBooking.drivers[0].passportNumber }}{% endif %}</td>
+                            <td>{% if commonBooking.drivers[0] is defined %}{{ commonBooking.drivers[0].passportExpiryMonth }} / {{ commonBooking.drivers[0].passportExpiryYear }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 80%;"><strong>Driving License Number</strong></td>
+                            <td><strong>Expiry Date</strong></td>
+                        </tr>
+                        <tr>
+                            <td>{% if commonBooking.drivers[0] is defined %}{{ commonBooking.drivers[0].drivingLicense }}{% endif %}</td>
+                            <td>{% if commonBooking.drivers[0] is defined %}{{ commonBooking.drivers[0].passportExpiryMonth }} / {{ commonBooking.drivers[0].passportExpiryYear }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 80%;"><strong>Residential Address</strong></td>
+                            <td><strong>Phone Number</strong></td>
+                        </tr>
+                        <tr>
+                            <td>{{ bookingInfo.renter.street }}, {{ bookingInfo.renter.city }}, {{ bookingInfo.renter.country }}</td>
+                            <td>{{ bookingInfo.renter.phone }}</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 80%;"><strong>Local Address</strong></td>
+                            <td><strong>Mobile Number</strong></td>
+                        </tr>
+                        <tr>
+                            <td>{% if commonBooking.drivers[0] is defined %}{{ commonBooking.drivers[0].localAddress }}{% endif %}</td>
+                            <td>{% if commonBooking.drivers[0] is defined %}{{ commonBooking.drivers[0].phone }}{% endif %}</td>
+                        </tr>
+                    </table>
+                    <div class="title-section font-light text-center">Additional Driver Details</div>
+                    {% if commonBooking.drivers|length > 1 %}
+                        {% for driver in commonBooking.drivers|slice(1) %}
+                            <table class="bordered">
+                                <tr>
+                                    <td style="width: 20%;"><strong>First Name:</strong></td>
+                                    <td>{{ driver.firstName }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 20%;"><strong>Last Name:</strong></td>
+                                    <td>{{ driver.lastName }}</td>
+                                </tr>
+                            </table>
+                            <table class="bordered">
+                                <tr>
+                                    <td style="width: 80%;"><strong>Passport Number</strong></td>
+                                    <td><strong>Expiry Date</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ driver.passportNumber }}</td>
+                                    <td>{{ driver.passportExpiryMonth }} / {{ driver.passportExpiryYear }}</td>
+                                </tr>
+                            </table>
+                        {% endfor %}
+                    {% else %}
+                        <table class="bordered">
+                            <tr>
+                                <td style="width: 20%;"><strong>First Name:</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 20%;"><strong>Last Name:</strong></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                        <table class="bordered">
+                            <tr>
+                                <td style="width: 80%;"><strong>Passport Number</strong></td>
+                                <td><strong>Expiry Date</strong></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    {% endif %}
+                    <div class="title-section font-light text-center">Support</div>
+                    <p class="text-center font-bold">Customer Service by Agent</p>
+                    <div class="bordered text-center">
+                        {{ bookingInfo.renter.email }}
+                    </div>
+                    <p class="text-center font-bold">Online booking Agent</p>
+                    <div class="bordered text-center">
+                        {{ bookingInfo.renter.email }}
+                    </div>
+                    <p class="text-center font-bold">Other Support</p>
+                    <div class="bordered text-center">
+                        {{ bookingInfo.renter.email }}
+                    </div>
+                    <div class="title-section font-light text-center">Remarks</div>
+                    <div class="bordered text-center" style="height: 100px">
+
+                    </div>
+                    <p>
+                        I confirm having verified the checklist for the vehicle delivered by
+                        the agent on behalf of the rental car supplier.
+                    </p>
+                    <p><strong>Signature Pickup</strong></p>
+                    {% if pickupSignature is not empty %}
+                        <div style="border: 1px solid #ddd; padding: 5px; margin: 5px 0; text-align: center;">
+                            <img src="{{ pickupSignature }}" alt="Signature Pickup" style="max-width: 200px; max-height: 80px; display: block; margin: 0 auto;" />
+                        </div>
+                    {% else %}
+                        <div style="border: 1px solid #ddd; padding: 20px; margin: 5px 0; text-align: center; min-height: 60px;">
+                            <p style="color: #999; font-size: 8px;">No signature</p>
+                        </div>
+                    {% endif %}
+                </td>
+
+                <td style="padding-left: 10px;">
+                    <div class="title-section font-light text-center">Vehicle Checklist</div>
+                    <table class="bordered">
+                        <tr>
+                            <td style="width: 40%;"><strong>No:</strong></td>
+                            <td>{{ commonBooking.reference }}</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 30%;"><strong>Reservation No:</strong></td>
+                            <td>{{ bookingInfo.reference }}</td>
+                        </tr>
+                    </table>
+                    <div class="title-section font-light text-center">Vehicle Particulars</div>
+                    <table class="bordered">
+                        <tr>
+                            <td style="width: 25%;"><strong>Supplier</strong></td>
+                            <td style="width: 25%;"><strong>Make</strong></td>
+                            <td style="width: 25%;"><strong>Model</strong></td>
+                            <td style="width: 25%;"><strong>Reg No.</strong></td>
+                        </tr>
+                        <tr>
+                            <td>{{ bookingInfo.vehicle and bookingInfo.vehicle.supplier ? bookingInfo.vehicle.supplier.name : 'IDRIVE' }}</td>
+                            <td>{{ bookingInfo.vehType }}</td>
+                            <td>{{ bookingInfo.vehType }}</td>
+                            <td>{{ commonBooking.registrationNumber }}</td>
+                        </tr>
+                        <tr>
+                            <td>Odo Out</td>
+                            <td>{% if commonBooking.pickup is not empty %}{{ commonBooking.pickup.odometer }}{% endif %}</td>
+                            <td>Odo In</td>
+                            <td>{% if commonBooking.returns is not empty %}{{ commonBooking.returns.odometer }}{% endif %}</td>
+                        </tr>
+                    </table>
+                    <table class="two-column-layout">
+                        <tr>
+                            <td>
+                                <div class="title-section font-light text-center">Equipement</div>
+                                <table class="bordered">
+                                    <tr>
+                                        <td style="width: 50%;"><strong>Item</strong></td>
+                                        <td style="width: 25%;"><strong>OUT</strong></td>
+                                        <td style="width: 25%;"><strong>IN</strong></td>
+                                    </tr>
+                                    {% if commonBooking.pickup and commonBooking.pickup.equipment %}
+                                        {% for item in commonBooking.pickup.equipment.asArray %}
+                                            <tr>
+                                                <td>{{ item.title }}</td>
+                                                <td style="text-align: center">
+                                                    <span class="checkbox {% if item.value %}checkbox-checked{% endif %}">{% if item.value %}✓{% endif %}</span>
+                                                </td>
+                                                <td style="text-align: center">
+                                                    {% if commonBooking.returns and commonBooking.returns.equipment %}
+                                                        {% set returnItem = commonBooking.returns.equipment.asArray[loop.index0] %}
+                                                        <span class="checkbox {% if returnItem.value %}checkbox-checked{% endif %}">{% if returnItem.value %}✓{% endif %}</span>
+                                                    {% else %}
+                                                        <span class="checkbox"></span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </table>
+                                <div class="text-center">
+                                    {% if isPdf|default(false) %}
+                                        <img src="{{ carDiagramPath }}" alt="car diagram" class="car-diagram">
+                                    {% else %}
+                                        <img src="{{ carDiagramPath|default(absolute_url(asset('assets/img/agreement/car.png'))) }}"
+                                             alt="car diagram" class="car-diagram">
+                                    {% endif %}
+                                    <p><strong>A</strong> Scratch - <strong>B</strong> Light Scratch</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="title-section font-light text-center">Extras</div>
+                                <table class="bordered">
+                                    <tr>
+                                        <td style="width: 50%;"><strong>Item</strong></td>
+                                        <td style="width: 25%;"><strong>OUT</strong></td>
+                                        <td style="width: 25%;"><strong>IN</strong></td>
+                                    </tr>
+                                    {% if commonBooking.pickup and commonBooking.pickup.extras %}
+                                        {% for item in commonBooking.pickup.extras.asArray %}
+                                            {% if item.value is not null %}
+                                                <tr>
+                                                    <td>{{ item.title }}</td>
+                                                    <td style="text-align: center">
+                                                        <span class="checkbox {% if item.value %}checkbox-checked{% endif %}">{% if item.value %}✓{% endif %}</span>
+                                                    </td>
+                                                    <td style="text-align: center">
+                                                        {% if commonBooking.returns and commonBooking.returns.extras %}
+                                                            {% set returnItem = commonBooking.returns.extras.asArray[loop.index0] %}
+                                                            {% if returnItem.value is not null %}
+                                                                <span class="checkbox {% if returnItem.value %}checkbox-checked{% endif %}">{% if returnItem.value %}✓{% endif %}</span>
+                                                            {% else %}
+                                                                <span class="checkbox"></span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="checkbox"></span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </table>
+                                <div class="text-center">
+                                    {% if isPdf|default(false) %}
+                                        <img src="{{ carDiagramPath }}" alt="car diagram" class="car-diagram">
+                                    {% else %}
+                                        <img src="{{ carDiagramPath|default(absolute_url(asset('assets/img/agreement/car.png'))) }}"
+                                             alt="car diagram" class="car-diagram">
+                                    {% endif %}
+                                    <p><strong>A</strong> Scratch - <strong>B</strong> Light Scratch</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="title-section font-light text-center">Booking Details</div>
+                    <table class="bordered">
+                        <tr>
+                            <td style="width: 25%;"><strong>Date & Time Out</strong></td>
+                            <td style="width: 25%;"><strong>Location Out</strong></td>
+                            <td style="width: 25%;"><strong>Date & Time In</strong></td>
+                            <td style="width: 25%;"><strong>Location In</strong></td>
+                        </tr>
+                        <tr>
+                            <td>{{ bookingInfo.pickupDate|date('d M Y H:i') }}</td>
+                            <td>{{ bookingInfo.pickupInfo.location }}</td>
+                            <td>{{ bookingInfo.returnDate|date('d M Y H:i') }}</td>
+                            <td>{{ bookingInfo.returnInfo.location }}</td>
+                        </tr>
+                    </table>
+                    <!-- CAR DETAILS -->
+                    <div class="title-section">Chargeable</div>
+                    <table class="bordered">
+                        <tr>
+                            <td><strong>Pay @ Desk - {{ payment ? payment.paymentMethod|payment_method_label : 'By Card' }}</strong></td>
+                            <td>{% if chargeable.payAtDeskAmount is not null %}{{ chargeable.payAtDeskAmount }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><strong>DISBURSEMENT TO</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 70%;"><strong>Rental Car Supplier</strong></td>
+                            <td>{% if chargeable.supplierAmount is not null %}{{ chargeable.supplierAmount }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ancillary Service Provider</strong></td>
+                            <td>{% if chargeable.ancillaryAmount is not null %}{{ chargeable.ancillaryAmount }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RFCA Fee</strong></td>
+                            <td>{% if chargeable.rcfaAmount is not null %}{{ chargeable.rcfaAmount }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Digi Platform</strong></td>
+                            <td>{% if chargeable.digiAmount is not null %}{{ chargeable.digiAmount }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Brand Fee</strong></td>
+                            <td>{% if chargeable.brandAmount is not null %}{{ chargeable.brandAmount }}{% endif %}</td>
+                        </tr>
+                    </table>
+
+                    <!-- BILLING -->
+                    <div class="title-section">Insurance Deposit</div>
+                     <table class="table table-bordered">
+                        <tr>
+                            <td style="width: 20%;"><strong>Payment Method</strong></td>
+                            <td style="width: 25%;"><strong>Amount Pre Authorised</strong></td>
+                            <td style="width: 25%;"><strong>Amount Released</strong></td>
+                        </tr>
+                         {% if insuranceDeposit %}
+                        <tr>
+                            <td>{{ insuranceDeposit.paymentMethod }}</td>
+                            <td>{{ insuranceDeposit.preAuthorisedAmmount }}</td>
+                            <td>{{ insuranceDeposit.releasedAmount }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                    <p style="margin-top: 10px;">Delivery Agent: {% if commonBooking.pickup is not empty and commonBooking.pickup.deliveredBy is not empty %}{{ commonBooking.pickup.deliveredBy.name }}{% else %}...............................{% endif %}</p>
+                    <p style="margin-top: 10px;">Collecting Agent: {% if commonBooking.returns is not empty and commonBooking.returns.collectedBy is not empty %}{{ commonBooking.returns.collectedBy.name }}{% else %}...............................{% endif %}</p>
+                    <div class="renter-qrcode" style="background: red;position: absolute;left: 40rem">
+                      <img src="{{ qrCodePath }}" class="img-responsive img-md" data-id="{{ bookingInfo.renter.encodedId }}"/>
+                    </div>
+                    {% if returnSignature is not empty %}
+                        <div style="margin-top: 15px;">
+                            <p><strong>Signature Return</strong></p>
+                            <div style="border: 1px solid #ddd; padding: 5px; margin: 5px 0; text-align: center;">
+                                <img src="{{ returnSignature }}" alt="Signature Return" style="max-width: 200px; max-height: 80px; display: block; margin: 0 auto;" />
+                            </div>
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    {% endif %}
+
+    <!-- Page 2: Terms and Conditions -->
+    <div class="page-break"></div>
+    <div class="terms-section">
+        <h3 class="text-center font-light" style="margin-bottom: 5px; font-size: 14px;">Terms and Conditions of Rental
+            Agreement</h3>
+
+        <table class="two-column-layout">
+            <tr>
+                <td>
+                    {# Split index is calculated in PHP based on character count for balanced columns #}
+                    {% for term in terms|slice(0, termsSplitIndex) %}
+                        <p><strong>{{ term.title }}</strong></p>
+                        <div style="font-size: 6.8px; margin-bottom: 2px;">{{ term.description | raw }}</div>
+                    {% endfor %}
+                    <p style="margin-top: 10px; text-align: left;"><strong>READ AND APPROVED:
+                            ........................................</strong></p>
+                </td>
+                <td>
+                    {% for term in terms|slice(termsSplitIndex) %}
+                        <p><strong>{{ term.title }}</strong></p>
+                        <div style="font-size: 6.8px; margin-bottom: 2px;">{{ term.description | raw }}</div>
+                    {% endfor %}
+                </td>
+            </tr>
+        </table>
+
+    </div>
+</div>
+</body>
+</html>

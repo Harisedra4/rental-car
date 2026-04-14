@@ -1,0 +1,64 @@
+{% extends "rep/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">VIEW INCIDENT</h3>
+                </div>
+
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Booking Reference :</strong></p></div>
+                            <div class="col-sm-9"><p>{{ incident.bookingRef }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Customer Name :</strong></p></div>
+                            <div class="col-sm-9"><p>{{ incident.customerName }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Purpose of Reporting :</strong></p></div>
+                            <div class="col-sm-9"><p>{{ incident.reason }}</p></div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Content :</strong></p></div>
+                            <div class="col-sm-9"><p>{{ incident.content }}</p></div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Signature :</strong></p></div>
+                            <div class="col-sm-9">
+                                <div class="row">
+                                    <div class="container">
+                                        <div class="col-md-6">
+                                            <p><strong>Customer</strong></p>
+                                            <img src="{{ incident.signatureCustomer }}" alt="Signature" class="signature-image" style="max-height: 200px;"/>
+                                        </div>
+                                         <div class="col-md-6">
+                                            <p><strong>Representative</strong></p>
+                                            <img src="{{ incident.signatureRepresentative }}" alt="Signature" class="signature-image" style="max-height: 200px;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <a href="{{ path('incident_list') }}" class="btn btn-primary btn-lg">BACK</a>
+{#                            <a href="" class="btn btn-info btn-lg">EDIT</a>#}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

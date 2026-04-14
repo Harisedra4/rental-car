@@ -1,0 +1,204 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 34px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 32px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #999;
+            cursor: pointer;
+            margin-top: 0 !important;
+            margin-right: 0 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__clear span {
+            position: absolute;
+            top: 0;
+            right: 10px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+            color: #333;
+        }
+        .select2-dropdown {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px;
+        }
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: #e8e8e8;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">ASSIGN CAR FORM</h3>
+                </div>
+                <div class="row">
+                    <div class="panel-body col-md-12">
+                        {% if isCarAlreadyAssigned %}
+                            <div class="tab-base">
+                                <!--Nav Tabs-->
+                                <ul class="nav nav-tabs">
+                                    <li><a href="{{ booking.editUrl }}"> Booking Information </a>
+                                    </li>
+                                    <li class="active"><a data-toggle="tab" href="#tab-car">Selected Vehicle</a></li>
+                                </ul>
+                                <!--Tabs Content-->
+                                <div class="tab-content">
+                                    <div id="tab-car" class="tab-pane fade active in">
+                                        {% include 'admin/page/bookings/planning/_assign-car-form.html.twig' %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            {% include 'admin/page/bookings/planning/_assign-car-form.html.twig' %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    {# Include modal script first to ensure showAssignModal is defined #}
+    {% include 'admin/page/bookings/planning/_assign_vehicle_modal.html.twig' %}
+
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+                language: {
+                    noResults: function() {
+                        return "No results found";
+                    },
+                    searching: function() {
+                        return "Searching...";
+                    }
+                }
+            });
+
+            // Store initial vehicle value for comparison
+            const initialVehicleValue = $('#vehicle_occupation_form_vehicle').val() || '';
+            const initialVehicleText = $('#vehicle_occupation_form_vehicle').find('option:selected').text();
+            const isCarAlreadyAssigned = {{ isCarAlreadyAssigned ? 'true' : 'false' }};
+            const bookingReference = '{{ booking.reference }}';
+            const bookingPeriod = '{{ booking.pickupDate|date('d/m/Y H:i') }} - {{ booking.returnDate|date('d/m/Y H:i') }}';
+            const bookingStart = '{{ booking.pickupDate|date('Y-m-d H:i:s') }}';
+            const bookingEnd = '{{ booking.returnDate|date('Y-m-d H:i:s') }}';
+
+            // Flags to track modal confirmation
+            window.assignVehicleConfirmed = false;
+            window.assignVehicleHasOverlap = false;
+
+            // Gestion de la sélection de véhicule
+            $('#vehicle_occupation_form_vehicle').on('change', function() {
+                const selectedText = $(this).find('option:selected').text();
+                const selectedValue = $(this).val();
+                const isPartiallyFree = selectedText.includes('Partially free');
+                const hasVehicleChanged = initialVehicleValue !== '' && initialVehicleValue !== selectedValue && selectedValue !== '';
+
+                // Reset confirmation flags
+                window.assignVehicleConfirmed = false;
+                window.assignVehicleHasOverlap = false;
+
+                // Only show modal if there's something to confirm
+                if (selectedValue !== '' && (hasVehicleChanged || isPartiallyFree)) {
+                    const vehicleInfo = selectedText.split('(')[0].trim();
+                    const vehicleStatus = selectedText.match(/\((.*?)\)/)?.[1] || 'Partially free';
+                    const currentVehicleInfo = initialVehicleText.split('(')[0].trim();
+
+                    if (typeof window.showAssignModal === 'function') {
+                        window.showAssignModal({
+                            reference: bookingReference,
+                            period: bookingPeriod,
+                            vehicleInfo: vehicleInfo,
+                            vehicleStatus: vehicleStatus,
+                            currentVehicleInfo: currentVehicleInfo,
+                            vehicleId: selectedValue,
+                            startDate: bookingStart,
+                            endDate: bookingEnd,
+                            isVehicleChange: isCarAlreadyAssigned && hasVehicleChanged,
+                            isPartiallyFree: isPartiallyFree
+                        });
+                    } else {
+                        console.error('showAssignModal function not found');
+                    }
+                }
+            });
+
+            // Validation du formulaire
+            $('form').on('submit', function(e) {
+                const selectedText = $('#vehicle_occupation_form_vehicle').find('option:selected').text();
+                const selectedValue = $('#vehicle_occupation_form_vehicle').val();
+                const isPartiallyFree = selectedText.includes('Partially free');
+                const hasVehicleChanged = initialVehicleValue !== '' && initialVehicleValue !== selectedValue && selectedValue !== '';
+
+                // Check if user hasn't confirmed via modal for scenarios that require confirmation
+                if (!window.assignVehicleConfirmed && selectedValue !== '' && (hasVehicleChanged || isPartiallyFree)) {
+                    e.preventDefault();
+
+                    const vehicleInfo = selectedText.split('(')[0].trim();
+                    const vehicleStatus = selectedText.match(/\((.*?)\)/)?.[1] || 'Partially free';
+                    const currentVehicleInfo = initialVehicleText.split('(')[0].trim();
+
+                    if (typeof window.showAssignModal === 'function') {
+                        window.showAssignModal({
+                            reference: bookingReference,
+                            period: bookingPeriod,
+                            vehicleInfo: vehicleInfo,
+                            vehicleStatus: vehicleStatus,
+                            currentVehicleInfo: currentVehicleInfo,
+                            vehicleId: selectedValue,
+                            startDate: bookingStart,
+                            endDate: bookingEnd,
+                            isVehicleChange: isCarAlreadyAssigned && hasVehicleChanged,
+                            isPartiallyFree: isPartiallyFree
+                        });
+                    } else {
+                        console.error('showAssignModal function not found');
+                    }
+
+                    return false;
+                }
+
+                // Allow form submission if confirmed or doesn't need confirmation
+                return true;
+            });
+        });
+    </script>
+{% endblock %}

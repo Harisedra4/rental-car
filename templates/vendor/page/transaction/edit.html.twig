@@ -1,0 +1,38 @@
+{% extends "vendor/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <h3 class="success-title">Hello {{ app.user.vendorName }}</h3>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="row">
+                <div class="col-md-4"></div>
+                <div class="col-md-4">
+                    <p>Enter amount for client <strong>{{ transaction.customerFirstname }} {{ transaction.customerLastname }}</strong></p>
+                    {{ form_start(form, {'attr': {'class': 'form-horizontal', 'id': 'vendor-transaction-create'}}) }}
+                        <div class="row">
+                            <div class="col-sm-4 lbl text-right">{{ form_label(form.invoiceNumber) }}</div>
+                            <div class="col-sm-8">{{ form_widget(form.invoiceNumber, {'attr': {'class': 'form-control', 'placeholder': 'Enter invoice number'}}) }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 lbl text-right">{{ form_label(form.amount) }}</div>
+                            <div class="col-sm-8">{{ form_widget(form.amount, {'attr': {'class': 'form-control', 'placeholder': 'Enter amount'}}) }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 lbl text-right">{{ form_label(form.discountAmount) }}</div>
+                            <div class="col-sm-8">{{ form_widget(form.discountAmount, {'attr': {'class': 'form-control', 'placeholder': 'Enter discount amount'}}) }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 lbl text-right">{{ form_label(form.netPayableAmount) }}</div>
+                            <div class="col-sm-8">{{ form_widget(form.netPayableAmount, {'attr': {'class': 'form-control', 'placeholder': 'Enter net payable'}}) }}</div>
+                        </div>
+                        <button class="btn btn-warning btn-lg">SUBMIT</button>
+                    {{ form_end(form) }}
+                    <span id="vendor-discount-amount" data-vendor-id="{{vendor.id}}" data-vendor-discount="{{vendor.discountPercentage}}"></span>
+                </div>
+                <div class="col-md-4"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

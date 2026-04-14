@@ -1,0 +1,58 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">VIEW USER CATEGORY</h3>
+                </div>
+
+
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="vendor-detail">
+                            <div class="row">
+                                <div class="col-sm-3"><p><strong>Title :</strong></p></div>
+                                <div class="col-sm-4"><p>{{ item.title }}</p></div>
+                            </div>
+                        </div>
+                        <div class="vendor-detail">
+                            <div class="row">
+                                <div class="col-sm-3"><p><strong>Created At :</strong></p></div>
+                                <div class="col-sm-4"><p>{{ item.createdAt|date('d/m/Y') }}</p></div>
+                            </div>
+                        </div>
+                        <div class="vendor-detail">
+                            <div class="row">
+                                <div class="col-sm-3"><p><strong>Updated At :</strong></p></div>
+                                <div class="col-sm-4"><p>{{ item.updatedAt|date('d/m/Y') }}</p></div>
+                            </div>
+                        </div>
+                        <div class="vendor-detail">
+                            <div class="row">
+                                <div class="col-sm-3"><p><strong>Description :</strong></p></div>
+                                <div class="col-sm-4"><p>{{ item.description }}</p></div>
+                            </div>
+                        </div>
+                        <div class="vendor-detail">
+                            <div class="row">
+                                <div class="col-sm-3"><p><strong>Number of User with this category :</strong></p></div>
+                                <div class="col-sm-4"><p>0</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-center">
+                    <div class="row">
+                        <div class="panel-body col-md-12">
+                            <a href="{{ path('admin_business_lead_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <a href="{{ url('admin_business_lead_edit', {'item': item.id}) }}" class="btn btn-info btn-lg">EDIT BUSINESS LEAD</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

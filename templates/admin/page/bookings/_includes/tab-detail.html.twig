@@ -1,0 +1,206 @@
+<div id="tab-detail" class="tab-pane fade active in">
+    <div class="col-md-6">
+        <div class="panel">
+            <h4>RENTER INFORMATION</h4>
+            <div class="panel-body">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td class="text-bold"> Name:</td>
+                        <td>{{ bookingInfo.renter.lastName }} {{ bookingInfo.renter.firstName }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Address:</td>
+                        <td>
+                            {{ bookingInfo.renter.street }}<br/>
+                            {{ bookingInfo.renter.city }}<br/>
+                            {{ bookingInfo.renter.country }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Phone Number:</td>
+                        <td>{{ bookingInfo.renter.phone }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Email:</td>
+                        <td>{{ bookingInfo.renter.email }} </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <h4>BOOKING DETAILS</h4>
+            <div class="panel-body">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td class="text-bold">Booking :</td>
+                        <td>{{ bookingInfo.reference }} </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Booking Date & Time:</td>
+                        <td>{{ bookingInfo.bookingDate | date('d M Y H:i') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Status:</td>
+                        <td>
+                            <span class="label label-table label-{{ bookingInfo.bookingStatusColor }}">{{ bookingInfo.bookingStatusLabel|capitalize }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Online Check-in:</td>
+                        {% if commonBooking is not empty and commonBooking.isOnlineCheckin %}
+                            <td><span class="label label-table label-success">YES</span></td>
+                        {% else %}
+                            <td><span class="label label-table label-danger">NO</span></td>
+                        {% endif %}
+                    </tr>
+                    <tr class="text-bold">
+                        <td>Car:</td>
+                        <td>{{ bookingInfo.vehType }}
+                            {% if bookingInfo.vehicle is not empty %}
+                                - {{ bookingInfo.vehicle.number }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel">
+            <h4>CHECK OUT / PICK-UP</h4>
+            <div class="panel-body">
+                <p>
+                    <strong>Date</strong><br/>
+                    {{ bookingInfo.pickupDate | date('d M Y H:i') }}
+                </p>
+                <p>
+                    <strong>Location</strong><br/>
+                    {{ bookingInfo.pickupInfo.location }}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel">
+            <h4>CHECK IN / RETURN</h4>
+            <div class="panel-body">
+                <p>
+                    <strong>Date</strong><br/>
+                    {{ bookingInfo.returnDate | date('d M Y H:i') }}
+                </p>
+                <p>
+                    <strong>Location</strong><br/>
+                    {{ bookingInfo.returnInfo.location }}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-md-9">
+                        <h4>DRIVERS</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if commonBooking is not empty %}
+                    {% for driver in commonBooking.drivers %}
+                        <div class="row">
+                            <div class="col-md-10">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-bordered">
+                                            <tbody>
+                                            <tr>
+                                                <td class="text-bold"> Name:</td>
+                                                <td>{{ driver.firstName }} {{ driver.lastName }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-bold">Address:</td>
+                                                <td>
+                                                    {{ driver.address }}<br/>
+                                                    {{ driver.city }}<br/>
+                                                    {{ driver.country }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-bold">Phone Number:</td>
+                                                <td>{{ driver.phone }}</td>
+                                            </tr>
+                                            {% if driver.nicNumber is not empty %}
+                                                <tr>
+                                                    <td class="text-bold"> Nic Number:</td>
+                                                    <td>{{ driver.nicNumber }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-bold">Driving License:</td>
+                                                    <td>
+                                                        {{ driver.drivingLicense }}
+                                                    </td>
+                                                </tr>
+                                            {% else %}
+                                                <tr>
+                                                    <td class="text-bold"> Local Address</td>
+                                                    <td>{{ driver.localAddress }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-bold">Passport:</td>
+                                                    <td>
+                                                        {{ driver.passportNumber }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-bold">Passport Expiry:</td>
+                                                    <td>
+                                                        {{ driver.passportExpiryMonth }} {{ driver.passportExpiryYear }}
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5>Uploaded Documents :</h5>
+
+                                        {% if driver.attachments|length > 0 %}
+                                            {% for attachment in driver.attachments %}
+                                                <div class="col-sm-3">
+                                                    <a href="{{ attachment.path }}" target="_blank">
+                                                        <img src="{{ attachment.path }}" alt="{{ attachment.name }}"
+                                                             class="img-thumbnail">
+                                                    </a>
+                                                </div>
+                                            {% endfor %}
+                                        {% else %}
+                                            <p class="text-muted">No documents uploaded yet.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 text-center"
+                                 style="display: flex; align-items: center; justify-content: center;">
+                                <a href="{{ path('admin_driver_edit', {'driver': driver.id}) }}"
+                                   class="btn btn-warning btn-lg">
+                                    <i class="fa fa-edit"></i> EDIT DRIVER
+                                </a>
+                            </div>
+                        </div>
+                        {% if not loop.last %}
+                            <hr>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p>No Online booking</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

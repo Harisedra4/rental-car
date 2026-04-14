@@ -1,0 +1,109 @@
+{% extends "admin/layout.html.twig" %}
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel">
+            <div class="panel-heading">
+                <h3 class="panel-title">EDIT USER</h3>
+            </div>
+
+            {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+            <div class="row">
+                <div class="col-sm-2"></div>
+                <div class="col-sm-8">
+                    {% if not form.vars.valid %}
+                        <div class="alert alert-danger">
+                            <ul>
+                                {% for child in form.children %}
+                                    {%for error in child.vars.errors%}
+                                        <li><strong>{{ child.vars.name | title }}</strong> {{error.message}}</li>
+                                    {%endfor%}
+                                {%endfor%}
+                            </ul>
+                        </div>
+                    {%endif%}
+                </div>
+            </div>
+            <div class="row">
+                <div class="panel-body col-md-8">
+                    <div class="form-group">
+                        {{ form_label(form.name, 'Name', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Name'}}) }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.email, 'Email', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.email, {'attr': {'class': 'form-control', 'placeholder': 'Email'}}) }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.phone, 'Phone', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.phone, {'attr': {'class': 'form-control', 'placeholder': '+230 5XXX XXXX'}}) }}
+                        </div>
+                    </div>
+                    <div class="form-group" id="userCategory">
+                        {{ form_label(form.userCategory) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.userCategory) }}
+                        </div>
+                    </div>
+                    <div class="form-group" id="businessLeads">
+                        {{ form_label(form.businessLeads) }}
+                        <div class="col-sm-9">
+                            <div class="tooltip-wrapper" style="display: inline-block; width: 100%;">
+                                {{ form_widget(form.businessLeads) }}
+                                <span class="tooltip-text" id="businessLeads-tooltip" style="display: none;">This field is only available for users with Representative role</span>
+                            </div>
+                            {% if form.businessLeads.vars.help is defined %}
+                                <p class="help-block">{{ form.businessLeads.vars.help }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.isActive, 'Is Active', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.isActive) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-footer text-right">
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <a href="{{ path('admin_user_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                        <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                    </div>
+                </div>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2();
+        });
+    </script>
+    {% include 'admin/components/user/_business_leads_toggle_script.html.twig' with {
+        'userCategoryId': form.userCategory.vars.id,
+        'businessLeadsId': form.businessLeads.vars.id
+    } %}
+{% endblock %}

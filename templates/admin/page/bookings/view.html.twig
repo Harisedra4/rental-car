@@ -1,0 +1,121 @@
+{% extends "admin/layout.html.twig" %}
+{% set STATUS_CLOSED = constant('App\\Constant\\BookingStatus::STATUS_CLOSED') %}
+{% block stylesheets %}
+  {{ parent() }}
+  {{ encore_entry_link_tags('agreement-signature') }}
+{% endblock %}
+{% block content %}
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h3 class="panel-title">BOOKING {{ bookingInfo.reference }}</h3>
+                        </div>
+                        <div class="col-md-6 bookingViewActionBtn">
+                            <a href="{{ path('admin_planning_list') }}" id="booking_edit_btn" class="btn btn-primary btn-lg pull-right ">BACK TO LIST</a>
+                            {% if commonBooking is not empty %}
+                                <a href="{{ path('admin_bookings_agreement_download', {'bookingRef': bookingInfo.reference}) }}" target="_blank" id="booking_edit_btn" class="btn btn-info btn-lg pull-right">DOWNLOAD AGREEMENT</a>
+                            {% endif %}
+                            {% if  bookingInfo.bookingStatus != STATUS_CLOSED and commonBooking is not empty and commonBooking.returns is not empty and commonBooking.returns.signature is not empty %}
+                                <div class="tooltip-wrapper pull-right" >
+                                    <a href="{{ path('admin_bookings_close', {'bookingRef': bookingInfo.reference}) }}" id="booking_edit_btn" class="btn btn-info btn-lg pull-right" onclick="return confirm('Are you sure you want to close this booking? An email will be sent to the customer.');">CLOSE BOOKING</a>
+                                    <span class="tooltip-text">This booking will be closed; the customer will receive an email notification</span>
+                                </div>
+                            {% else %}
+                                <div class="tooltip-wrapper pull-right" >
+                                <a href="" id="booking_edit_btn" class="btn btn-info btn-lg pull-right disabled">CLOSE BOOKING</a>
+                                    <span class="tooltip-text">Some signatures are missing</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="tab-base">
+                        <!--Nav Tabs-->
+                        <ul class="nav nav-tabs">
+                            <li class="active"> <a data-toggle="tab" href="#tab-detail"> Summary </a> </li>
+                            <li> <a data-toggle="tab" href="#tab-car">Car</a> </li>
+                            <li> <a data-toggle="tab" href="#tab-payment">Payment</a> </li>
+                            <li> <a data-toggle="tab" href="#tab-agreement">Agreement</a> </li>
+                        </ul>
+                        <!--Tabs Content-->
+                        <div class="tab-content">
+                            {% include 'admin/page/bookings/_includes/tab-detail.html.twig' %}
+                            {% include 'admin/page/bookings/_includes/tab-car.html.twig' %}
+                            {% include 'admin/page/bookings/_includes/tab-payment.html.twig' %}
+                            {% include 'admin/page/bookings/_includes/tab-agreement.html.twig' %}
+                        </div>
+                    </div>
+                    <div class="col-md-13 bookingViewActionBtn">
+                            <a href="{{ path('admin_planning_list') }}" id="booking_edit_btn" class="btn btn-primary btn-lg pull-right ">BACK TO LIST</a>
+                            {% if commonBooking is not empty %}
+                                <a href="{{ path('admin_bookings_agreement_download', {'bookingRef': bookingInfo.reference}) }}" target="_blank" id="booking_edit_btn" class="btn btn-info btn-lg pull-right">DOWNLOAD AGREEMENT</a>
+                            {% endif %}
+                            {% if  bookingInfo.bookingStatus != STATUS_CLOSED and commonBooking is not empty and commonBooking.returns is not empty and commonBooking.returns.signature is not empty %}
+                                <div class="tooltip-wrapper pull-right" >
+                                    <a href="{{ path('admin_bookings_close', {'bookingRef': bookingInfo.reference}) }}" id="booking_edit_btn" class="btn btn-info btn-lg pull-right" onclick="return confirm('Are you sure you want to close this booking? An email will be sent to the customer.');">CLOSE BOOKING</a>
+                                    <span class="tooltip-text">This booking will be closed; the customer will receive an email nbookingViewActionBtnotification</span>
+                                </div>
+                            {% else %}
+                                <div class="tooltip-wrapper pull-right" >
+                                <a href="" id="booking_edit_btn" class="btn btn-info btn-lg pull-right disabled">CLOSE BOOKING</a>
+                                    <span class="tooltip-text">Some signatures are missing</span>
+                                </div>
+                            {% endif %}
+                    </div>
+                    <!--===================================================-->
+                    <!--End Default Tabs (Left Aligned)-->
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="{{ asset('assets/plugins/jquery-print/jQuery.print.js') }}"></script>
+    {% if commonBooking is not empty %}
+        {{ encore_entry_script_tags('agreement-signature') }}
+    {% endif %}
+    <script>
+        $(document).ready(function() {
+            // Activer l'onglet si le paramètre tab est présent dans l'URL
+            var urlParams = new URLSearchParams(window.location.search);
+            var tabParam = urlParams.get('tab');
+            
+            if (tabParam) {
+                var tabId = '#tab-' + tabParam;
+                var $tabLink = $('.nav-tabs a[href="' + tabId + '"]');
+                if ($tabLink.length) {
+                    $tabLink.tab('show');
+                }
+            }
+            
+            // Mettre à jour l'URL lorsqu'un onglet est cliqué
+            $('.nav-tabs a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                var target = $(e.target).attr('href'); // Récupère l'ID de l'onglet (ex: #tab-detail)
+                var tabName = target.replace('#tab-', ''); // Extrait le nom (ex: detail)
+                
+                // Mettre à jour l'URL sans recharger la page
+                var newUrl = window.location.pathname + '?tab=' + tabName;
+                window.history.pushState({path: newUrl}, '', newUrl);
+            });
+        });
+    </script>
+{% endblock %}

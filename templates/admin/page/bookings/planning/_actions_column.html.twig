@@ -1,0 +1,417 @@
+{# Actions selon le scénario de gestion des réservations #}
+
+{% if item.actionType == "Pickup" %}
+    {# SCÉNARIO 1: PENDING - Juste après création d'une réservation #}
+    {% if item.bookingStatus == 'pending' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li><a href="{{ item.editUrl }}">Edit</a></li>
+                        <li>
+                            <a href="{{ path('admin_planning_change_status', {
+                                'reference': item.reference,
+                                'status': 'accepted',
+                                'filters': filters
+                            }) }}">
+                                Accept
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_change_status', {
+                                'reference': item.reference,
+                                'status': 'canceled',
+                                'filters': filters,
+                            }) }}">
+                                Reject
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    {# SCÉNARIO 2: OUT/IN - Après acceptation, véhicule non assigné #}
+    {% elseif item.bookingStatus == 'accepted' and item.vehicle is empty %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li><a href="{{ item.editUrl }}">Edit</a></li>
+                        <li>
+                            <a href="{{ path('admin_planning_assign_car', {
+                                'reference': item.reference,
+                                'filters': filters,
+                            }) }}">
+                                Assign
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_change_status', {
+                                'reference': item.reference,
+                                'status': 'canceled',
+                                'filters': filters,
+                            }) }}">
+                                Cancel
+                            </a>
+                        </li>
+
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'whatsapp'
+                            }) }}">
+                                Send WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'email'
+                            }) }}">
+                                Send Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    {# SCÉNARIO 3: Véhicule assigné #}
+    {% elseif item.bookingStatus == 'accepted' and item.vehicle is not empty %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li><a href="{{ item.editUrl }}">Edit</a></li>
+                        <li>
+                            <a href="#" data-toggle="modal" data-target="#unassignVehicleModal" 
+                               data-reference="{{ item.reference }}"
+                               data-customer-name="{% if item.renter %}{% if item.type == 'regular' %}{{ item.renter.lastName }} {{ item.renter.firstName }}{% else %}{{ item.renter.surname }} {{ item.renter.otherName }}{% endif %}{% else %}N/A{% endif %}"
+                               data-vehicle-info="{{ item.vehicle ? item.vehicle.number ~ ' - ' ~ item.vehicle.model : 'N/A' }}"
+                               data-period="{{ item.pickupDate|date('d/m/Y H:i') }} - {{ item.returnDate|date('d/m/Y H:i') }}"
+                               data-filters="{{ filters|json_encode|raw }}">
+                                Unassign
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" data-toggle="modal" data-target="#cancelBookingModal" 
+                               data-reference="{{ item.reference }}"
+                               data-customer-name="{% if item.renter %}{% if item.type == 'regular' %}{{ item.renter.lastName }} {{ item.renter.firstName }}{% else %}{{ item.renter.surname }} {{ item.renter.otherName }}{% endif %}{% else %}N/A{% endif %}"
+                               data-vehicle-info="{{ item.vehicle ? item.vehicle.number ~ ' - ' ~ item.vehicle.model : 'N/A' }}"
+                               data-period="{{ item.pickupDate|date('d/m/Y H:i') }} - {{ item.returnDate|date('d/m/Y H:i') }}"
+                               data-filters="{{ filters|json_encode|raw }}">
+                                Cancel
+                            </a>
+                        </li>
+{#                        <li>#}
+{#                            <a href="{{ path('admin_pickup_create', {'bookingRef': item.reference}) }}">Check Out</a>#}
+{#                        </li>#}
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'whatsapp'
+                            }) }}">
+                                Send WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'email'
+                            }) }}">
+                                Send Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    {# SCÉNARIO 4: Après Checkout #}
+    {% elseif item.bookingStatus == 'checked_out' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li>
+                            <a href="{{ path('admin_bookings_send_qr_code', { 'bookingRef': item.reference }) }}">
+                                Send PDF / QR Code
+                            </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'whatsapp'
+                            }) }}">
+                                Send WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'email'
+                            }) }}">
+                                Send Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    {# SCÉNARIO 5: Après Checkin #}
+    {% elseif item.bookingStatus == 'checked_in' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li>
+                            <a href="{{ path('admin_bookings_send_qr_code', { 'bookingRef': item.reference }) }}">
+                                Send PDF / QR Code
+                            </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'whatsapp'
+                            }) }}">
+                                Send WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Pickup',
+                                'channel': 'email'
+                            }) }}">
+                                Send Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    {# SCÉNARIO 6: Après Cancel/Reject #}
+    {% elseif item.bookingStatus == 'canceled' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li>
+                            <a href="{{ path('admin_planning_change_status', {
+                                'reference': item.reference,
+                                'status': 'accepted',
+                                'filters': filters
+                            }) }}">
+                                Accept
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    {# SCÉNARIO 7: Booking Lapsed #}
+    {% elseif item.bookingStatus == 'lapsed' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li><a href="{{ item.editUrl }}">Edit</a></li>
+                        <li>
+                            <a href="#" data-toggle="modal" data-target="#cancelBookingModal"
+                               data-reference="{{ item.reference }}"
+                               data-customer-name="{% if item.renter %}{% if item.type == 'regular' %}{{ item.renter.lastName }} {{ item.renter.firstName }}{% else %}{{ item.renter.surname }} {{ item.renter.otherName }}{% endif %}{% else %}N/A{% endif %}"
+                               data-vehicle-info="{{ item.vehicle ? item.vehicle.number ~ ' - ' ~ item.vehicle.model : 'N/A' }}"
+                               data-period="{{ item.pickupDate|date('d/m/Y H:i') }} - {{ item.returnDate|date('d/m/Y H:i') }}"
+                               data-filters="{{ filters|json_encode|raw }}">
+                                Cancel
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    {# SCÉNARIO 8: Booking Blocked #}
+    {% elseif item.bookingStatus == 'blocked' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+{% elseif item.actionType == "Return" %}
+    {# SCÉNARIO 1: PENDING - Aucune action pour Return #}
+    {% if item.bookingStatus == 'pending' %}
+        {% include 'admin/page/bookings/planning/_disabled_action_button.html.twig' with {
+            'tooltip_message': 'No action available for return - booking is still pending'
+        } %}
+    
+    {# SCÉNARIO 2: OUT/IN - Aucune action pour Return #}
+    {% elseif item.bookingStatus == 'accepted' and item.vehicle is empty %}
+        {% include 'admin/page/bookings/planning/_disabled_action_button.html.twig' with {
+            'tooltip_message': 'No action available for return - vehicle not yet assigned'
+        } %}
+    
+    {# SCÉNARIO 3: Véhicule assigné - Checkout effectué - Checkin devient disponible + edit#}
+    {% elseif item.bookingStatus == 'accepted' and item.vehicle is not empty and item.isReadyForCheckIn %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li><a href="{{ item.editUrl }}">Edit</a></li>
+{#                        <li>#}
+{#                            <a href="{{ path('admin_return_create', {'bookingRef': item.reference}) }}">#}
+{#                                Check In#}
+{#                            </a>#}
+{#                        </li>#}
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Return',
+                                'channel': 'whatsapp'
+                            }) }}">
+                                Send WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Return',
+                                'channel': 'email'
+                            }) }}">
+                                Send Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    {% elseif item.bookingStatus == 'accepted' and item.vehicle is not empty and not item.isReadyForCheckIn %}
+        {% include 'admin/page/bookings/planning/_disabled_action_button.html.twig' with {
+            'tooltip_message': 'No action available for return - booking is awaiting check-out'
+        } %}
+    
+    {# SCÉNARIO 5: Après Checkin #}
+    {% elseif item.bookingStatus == 'checked_in' %}
+        <div class="my-btn-group">
+            <div class="my-dropdown">
+                <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                    Action
+                    <i class="dropdown-caret fa fa-caret-down"></i>
+                </button>
+                <div class="my-dropdown-content">
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ item.viewUrl }}">View</a></li>
+                        <li>
+                            <a href="{{ path('admin_bookings_send_qr_code', { 'bookingRef': item.reference }) }}">
+                                Send PDF / QR Code
+                            </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Return',
+                                'channel': 'whatsapp'
+                            }) }}">
+                                Send WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('admin_planning_send_notification', {
+                                'reference': item.reference,
+                                'actionType': 'Return',
+                                'channel': 'email'
+                            }) }}">
+                                Send Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    {# SCÉNARIO 6: Après Cancel/Reject - Aucune action pour Return #}
+    {% elseif item.bookingStatus == 'canceled' %}
+        {% include 'admin/page/bookings/planning/_disabled_action_button.html.twig' with {
+            'tooltip_message': 'No action available for return - booking has been canceled'
+        } %}
+
+    {# SCÉNARIO 7: Booking Lapsed - Aucune action pour Return #}
+    {% elseif item.bookingStatus == 'lapsed' %}
+        {% include 'admin/page/bookings/planning/_disabled_action_button.html.twig' with {
+            'tooltip_message': 'No action available for return - booking has lapsed'
+        } %}
+
+    {# SCÉNARIO 8: Booking Blocked - Aucune action pour Return #}
+    {% elseif item.bookingStatus == 'blocked' %}
+        {% include 'admin/page/bookings/planning/_disabled_action_button.html.twig' with {
+            'tooltip_message': 'No action available for return - booking is blocked'
+        } %}
+    {% endif %}
+{% endif %}

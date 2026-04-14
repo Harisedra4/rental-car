@@ -1,0 +1,247 @@
+{% extends "rep/layout.html.twig" %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-heading">
+            <h3 class="panel-title">My Job Assignments</h3>
+        </div>
+        <div class="panel-body">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger">
+                    {{ message }}
+                </div>
+            {% endfor %}
+            <div class="filters pull-left" style="margin-bottom: 10px;">
+                <form class="form-inline" method="GET" action="{{ path('rep_job_assignment_list') }}">
+                    <div class="form-group" style="margin-left: 0;">
+                        <div class="input-group date">
+                            <label for="filter-reference" class="text-bold">BOOKING REFERENCE</label>
+                            <input type="text" class="form-control" name="reference" id="filter-reference"
+                                   placeholder="SEARCH BOOKING REFERENCE"
+                                   value="{% if filters.reference is not empty %}{{ filters.reference }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group date">
+                            <label for="filter-customer" class="text-bold">CUSTOMER NAME</label>
+                            <input type="text" class="form-control" name="customerName" id="filter-customer"
+                                   placeholder="SEARCH CUSTOMER NAME"
+                                   value="{% if filters.customerName is not empty %}{{ filters.customerName }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group date">
+                            <label for="filter-vehicle" class="text-bold">VEHICLE NUM</label>
+                            <input type="text" class="form-control" name="vehicleNum" id="filter-vehicle"
+                                   placeholder="SEARCH VEHICLE NUMBER"
+                                   value="{% if filters.vehicleNum is not empty %}{{ filters.vehicleNum }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group date">
+                            <label for="filter-schedule" class="text-bold">SCHEDULE</label>
+                            <select class="form-control" name="schedule" id="filter-schedule">
+                                <option value="">SELECT ACTION TYPE</option>
+                                <option value="pickup" {% if filters.schedule == 'pickup' %}selected{% endif %}>PICKUP
+                                </option>
+                                <option value="return" {% if filters.schedule == 'return' %}selected{% endif %}>RETURN
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group date">
+                            <label for="filter-action-date-range" class="text-bold">DATE RANGE</label>
+                            <input type="text" class="form-control" name="actionDateRange" id="filter-action-date-range"
+                                   placeholder="SELECT DATE RANGE"
+                                   value="{% if filters.actionDateRange is not empty %}{{ filters.actionDateRange }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <button class="btn btn-info" type="submit">SEARCH</button>
+                    </div>
+                </form>
+            </div>
+
+            <style>
+                input[type=checkbox] {
+                    margin-top: 7px;
+                }
+
+                input.pl-indicator {
+                    -webkit-appearance: none;
+                    appearance: none;
+                    width: 14px;
+                    height: 14px;
+                    margin: 0;
+                    border: 1px solid #adb5bd;
+                    border-radius: 3px;
+                    background: #fff;
+                    display: inline-block;
+                    position: relative;
+                    vertical-align: middle;
+                }
+
+                input.pl-indicator:checked {
+                    border-color: #28a745;
+                    background-color: #28a745;
+                }
+
+                input.pl-indicator[disabled] {
+                    cursor: not-allowed;
+                    opacity: 1;
+                }
+            </style>
+            <div style="overflow-x: auto; width:100%">
+                <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Date & Time</th>
+                    <th>Schedule</th>
+                    <th>Veh Num</th>
+                    <th>Location</th>
+                    <th>Flight</th>
+                    <th>Customer</th>
+                    <th>RCFA</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                    <th>
+                        <div class="tooltip-wrapper" style="display: inline-block;">
+                            <i class="fa fa-link" aria-hidden="true"></i>
+                            <span class="tooltip-text">Indicates whether a payment link has been notified</span>
+                        </div>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for jab in pagination.items %}
+                    {% set info = bookingInfos[jab.bookingRefWithActionType] %}
+                    {% set currentAction = (jab.taskType ?: (info ? info.actionType : ''))|lower %}
+                    <tr>
+                        <td>{{ jab.bookingRef }}</td>
+                        <td>{{ info and info.date ? info.date|date('d/m/Y H:i') : '' }}</td>
+                        <td>{{ jab.taskType ?: (info ? info.actionType : '') }}</td>
+                        <td>
+                            {{ info and info.vehicle ? info.vehicle.number : "" }}
+                        </td>
+                        <td>{{ info ? info.location : '' }}</td>
+                        <td>{{ info ? info.flight : '' }}</td>
+                        <td>{{ info and info.renter ? info.renter.fullName : '' }}</td>
+                        <td>{{ info and info.vehicle and info.vehicle.businessLead ? info.vehicle.businessLead.name : '' }}</td>
+                        <td>
+                            {% if info %}
+                                <span class="label label-table label-{{ info.bookingStatusColor }}">{{ info.bookingStatusLabel|capitalize }}</span>
+                            {% else %}
+                                <span>-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="my-btn-group">
+                                <div class="my-dropdown">
+                                    <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                                        Action
+                                        <i class="dropdown-caret fa fa-caret-down"></i>
+                                    </button>
+                                    <div class="my-dropdown-content">
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a href="{{ path('admin_bookings_view', {'bookingRef': info.reference}) }}">
+                                                    <i class="fa fa-eye"></i> View
+                                                </a>
+                                            </li>
+                                            {% if currentAction == 'return' %}
+                                                <li>
+                                                    <a href="{{ path('admin_return_create', {'bookingRef': info.reference}) }}">
+                                                        <i class="fa fa-sign-in"></i> Check-In
+                                                    </a>
+                                                </li>
+                                            {% elseif currentAction == 'pickup' %}
+                                                <li>
+                                                    <a href="{{ path('admin_pickup_create', {'bookingRef': info.reference}) }}">
+                                                        <i class="fa fa-sign-out"></i> Check-Out
+                                                    </a>
+                                                </li>
+                                            {% endif %}
+                                            <li>
+                                                <a href="{{ path('rep_job_assignment_send_customer_notification', {'channel': 'email', 'jobId': jab.id}) }}">
+                                                    <i class="fa fa-envelope"></i> Send Email
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ path('rep_job_assignment_send_customer_notification', {'channel': 'whatsapp', 'jobId': jab.id}) }}">
+                                                    <i class="fa fa-whatsapp"></i> Send WhatsApp
+                                                </a>
+                                            </li>
+
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="tooltip-wrapper" style="display: inline-block;">
+                                <input type="checkbox" disabled {% if info and info.hasPaymentLink %}checked{% endif %}
+                                       class="pl-indicator">
+                                <span class="tooltip-text">{% if info and info.hasPaymentLink %}Payment link has been notified{% else %}Payment link not notified yet{% endif %}</span>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="11" class="text-center">No assignments found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                {% include 'components/list/_pagination.html.twig' with {pagination: pagination} %}
+            </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize DateRangePicker
+            $('#filter-action-date-range').daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    separator: ' - ',
+                    applyLabel: 'Apply',
+                    cancelLabel: 'Clear'
+                }
+            });
+
+            $('#filter-action-date-range').on('apply.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-action-date-range').value = picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY');
+            });
+
+            $('#filter-action-date-range').on('cancel.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-action-date-range').value = '';
+            });
+        });
+    </script>
+{% endblock %}
+
+

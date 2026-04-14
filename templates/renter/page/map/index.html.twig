@@ -1,0 +1,20 @@
+{% extends "renter/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">Map</h3></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <view-map-component
+                        listing-api-route="{{ path('map_fetch_vendors') }}"
+                    ></view-map-component>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

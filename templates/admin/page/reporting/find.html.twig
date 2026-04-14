@@ -1,0 +1,314 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css"/>
+    <style>
+        input[type=checkbox]{
+            margin-top:7px;
+        }
+        input.pl-indicator {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            border: 1px solid #adb5bd; /* gray border when unchecked */
+            border-radius: 3px;
+            background: #fff;
+            display: inline-block;
+            position: relative;
+            vertical-align: middle;
+        }
+        input.pl-indicator:checked {
+            border-color: #28a745;
+            background-color: #28a745; /* green when checked */
+        }
+        input.pl-indicator[disabled] {
+            cursor: not-allowed;
+            opacity: 1; /* do not gray out when disabled */
+        }
+        /* Webkit scrollbar styles for DataTables body */
+        .dataTables_scrollBody::-webkit-scrollbar {
+            height: 10px;
+            background: #f1f3f5; /* light track */
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-thumb {
+            background: #c1c7cd; /* thumb color */
+            border-radius: 8px;
+            border: 2px solid #f1f3f5; /* creates padding around thumb */
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-thumb:hover {
+            background: #aab2b9;
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel" style="padding-bottom: 100px;">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">SALES RIPORT</h3></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('sales_report_list') }}">
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-vehicle-number" class="text-bold">VEHICLE NUMBER</label>
+                                    <input type="text" class="form-control" name="vehicleNumber"
+                                           id="filter-vehicle-number"
+                                           placeholder="ENTER VEHICLE NUMBER"
+                                           value="{% if filters.vehicleNumber is not empty %}{{ filters.vehicleNumber }}{% endif %}">
+                                </div>
+                            </div>
+
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-date-range" class="text-bold">DATE RANGE</label>
+                                    <input type="text" class="form-control" name="dateRange" id="filter-date-range"
+                                           placeholder="SELECT DATE RANGE"
+                                           value="{% if filters.dateRange is not empty %}{{ filters.dateRange }}{% endif %}">
+                                </div>
+                            </div>
+                           <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-booking-status" class="text-bold">SUPPLIER</label>
+                                    <select class="form-control select2" name="supplierId" id="filter-supplier-id">
+                                        <option value="">SELECT SUPPLIER</option>
+                                        {% for item in suppliers %}
+                                            <option value="{{ item.id }}"
+                                                    {% if filters.supplierId == item.id %}selected{% endif %}>{{ item.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                           </div>
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-booking-status" class="text-bold">RCFA</label>
+                                    <select class="form-control select2" name="businessLeadId" id="filter-business-lead-id">
+                                        <option value="">SELECT RCFA</option>
+                                        {% for item in businessLeads %}
+                                            <option value="{{ item.id }}"
+                                                    {% if filters.businessLeadId == item.id %}selected{% endif %}>{{ item.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                             <div class="form-group">
+                                <input class="btn btn-info" type="submit" name="action" value="Search" style="margin-top: 20px;"/>
+                            </div>
+                            <div class="form-group">
+                                 <a href="{{ path('generate_report_excel', {
+                                    dateRange: filters.dateRange,
+                                    vehicleNumber: filters.vehicleNumber,
+                                    supplierId: filters.supplierId,
+                                    businessLeadId: filters.businessLeadId
+                                }) }}" class="btn btn-success">
+                                    Download Excel
+                                </a>
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                    <table class="table table-bordered table-hover" id="planningTable">
+                         <thead>
+                            <tr>
+                                <th>VEHICLE NUMBER</th>
+                                <th>DATE OUT</th>
+                                <th>DATE IN</th>
+                                <th>SUPPLIER</th>
+                                <th>RCFA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                                <tr>
+                                    <td>{{ booking.vehicle ? booking.vehicle.number : '' }}</td>
+                                    <td>{{ booking.pickupDate ? booking.pickupDate|date('d M Y') : '' }}</td>
+                                    <td>{{ booking.returnDate ? booking.returnDate|date('d M Y') : '' }}</td>
+                                    <td>{{ booking.vehicle ? booking.vehicle.supplier : "" }}</td>
+                                    <td>{{ booking.vehicle ? booking.vehicle.businessLead : "" }}</td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Add custom date sorting function
+            jQuery.extend(jQuery.fn.dataTableExt.oSort, {
+                "date-custom-pre": function(a) {
+                    if (a === '') return 0;
+                    return moment(a, 'DD MMM YYYY').unix();
+                },
+                "date-custom-asc": function(a, b) {
+                    return a - b;
+                },
+                "date-custom-desc": function(a, b) {
+                    return b - a;
+                }
+            });
+
+            // Initialize DataTable
+            var dt = $('#planningTable').DataTable({
+                "pageLength": 25,
+                "order": [[1, "asc"]], // Sort by reference column by default
+                "searching": false, // Disable search functionality
+                //"dom": "<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'i>>><'col-sm-12 col-md-7'p>>",
+                "dom": "<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'li><'col-sm-12 col-md-7'p>>",
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                "columnDefs": [
+                    {
+                        "targets": 1, // Index of the date column
+                        "type": "date-custom" // Use our custom date sorting
+                    },
+                    {
+                        "targets": 1, // ACTION, PaymentLink, Select
+                        "orderable": false
+                    }
+                ],
+                "language": {
+                    "lengthMenu": "Show _MENU_ entries",
+                    "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                    "infoEmpty": "Showing 0 to 0 of 0 entries",
+                    "infoFiltered": "(filtered from _MAX_ total entries)",
+                    "zeroRecords": "No matching records found",
+                    "paginate": {
+                        "first": "First",
+                        "last": "Last",
+                        "next": "Next",
+                        "previous": "Previous"
+                    }
+                }
+            });
+
+            // Initialize Select2
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+                language: {
+                    noResults: function () {
+                        return "No results found";
+                    },
+                    searching: function () {
+                        return "Searching...";
+                    }
+                }
+            });
+
+            // Initialize DateRangePicker
+            $('#filter-date-range').daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    separator: ' - ',
+                    applyLabel: 'Apply',
+                    cancelLabel: 'Clear'
+                }
+            });
+
+            $('#filter-date-range').on('apply.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-date-range').value = picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY');
+            });
+
+            $('#filter-date-range').on('cancel.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-date-range').value = '';
+            });
+
+            // Gestion du bouton assignation
+            function updateJobAssignButton() {
+                const checked = $("input.form-check-input[type='checkbox']:checked").length;
+                $('#generate-job-assign-pdf').prop('disabled', checked === 0);
+            }
+            $(document).on('change', "input.form-check-input[type='checkbox']", updateJobAssignButton);
+            updateJobAssignButton();
+
+            $('#generate-job-assign-pdf').on('click', function(e) {
+                e.preventDefault();
+                const selections = [];
+                $("input.form-check-input[type='checkbox']:checked").not('#select-all-bookings').each(function() {
+                    selections.push({
+                        reference: $(this).val(),
+                        actionType: $(this).data('action-type')
+                    });
+                });
+                if (selections.length === 0) return;
+
+                // Call Vue modal function
+                if (typeof window.showJobAssignModal === 'function') {
+                    window.showJobAssignModal({ selections });
+                } else {
+                    console.error('showJobAssignModal function not found');
+                }
+            });
+
+            // Sélection/désélection de toutes les cases à cocher
+            $('#select-all-bookings').on('change', function() {
+                const checked = $(this).is(':checked');
+                $("input.form-check-input[type='checkbox']:not(:disabled)").not(this).prop('checked', checked).trigger('change');
+            });
+            // Si une case est décochée manuellement, décocher le select-all
+            $(document).on('change', "input.form-check-input[type='checkbox']", function() {
+                if (!$(this).is('#select-all-bookings')) {
+                    if (!$(this).is(':checked')) {
+                        $('#select-all-bookings').prop('checked', false);
+                    } else {
+                        // Vérifier si toutes les checkboxes non-désactivées sont cochées
+                        const totalEnabled = $("input.form-check-input[type='checkbox']:not(#select-all-bookings):not(:disabled)").length;
+                        const totalChecked = $("input.form-check-input[type='checkbox']:checked:not(#select-all-bookings):not(:disabled)").length;
+                        if (totalEnabled === totalChecked) {
+                            $('#select-all-bookings').prop('checked', true);
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+    {# Include the cancellation modal #}
+    {% include 'admin/page/bookings/planning/_cancel_booking_modal.html.twig' %}
+
+    {# Include the unassign vehicle modal #}
+    {% include 'admin/page/bookings/planning/_unassign_vehicle_modal.html.twig' %}
+
+{% endblock %}

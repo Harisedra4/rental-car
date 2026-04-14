@@ -1,0 +1,27 @@
+{% extends "vendor/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <h3 class="success-title">THANK YOU FOR FILLING THE FORM</h3>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="row">
+                <div class="col-md-4"></div>
+                <div class="col-md-4">
+                    <p class="success-message">The transaction was successfully recorded. Please find a summary below.</p>
+                    <p><strong>Customer: </strong> {{ transaction.customerFirstname }} {{ transaction.customerLastname }}</p>
+                    <p><strong>Invoice Number: </strong> {{ transaction.invoiceNumber }}</p>
+                    <p><strong>Amount before discount:</strong> MUR {{ transaction.amount }}</p>
+                    <p><strong>Discounted Amount: </strong>MUR {{ transaction.discountAmount }}</p>
+                    <p><strong>Net Payable: </strong>MUR {{ transaction.netPayableAmount }}</p>
+                    <div class="btn-container">
+                        <a href="{{ path('vendor_transaction_edit', {'transaction': transaction.id}) }}" class="btn btn-primary">Edit Transaction</a>
+                        <a href="{{ path('vendor_logout') }}" class="btn btn-warning">Log out</a>
+                    </div>
+                </div>
+                <div class="col-md-4"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

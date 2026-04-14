@@ -1,0 +1,20 @@
+{# templates/form/fields/file_upload.html.twig #}
+{%- block vich_file_widget -%}
+    <div class="vich-file my-vhich-file">
+        {{- form_widget(form.file) -}}
+        <div class="row mt-2 file-actions">
+            <div class="col-sm-6 file-delete" style="width: 130px">
+                {%- if form.delete is defined -%}
+                    {{- form_row(form.delete) -}}
+                {%- endif -%}
+            </div>
+            <div class="col-sm-6">
+                {%- if download_uri -%}
+                    <a href="{{ asset_helper is same as(true) ? asset(download_uri) : download_uri }}" download>
+                        {{ translation_domain is same as(false) ? download_label : download_label|trans({}, translation_domain) }}
+                    </a>
+                {%- endif -%}
+            </div>
+        </div>
+    </div>
+{%- endblock -%}

@@ -1,0 +1,14 @@
+---
+description: Interdiction de créer des migrations Doctrine — l’utilisateur les rédige à la main
+alwaysApply: true
+---
+
+# Migrations Doctrine : ne pas créer de fichiers
+
+**Règle stricte pour ce dépôt**
+
+- Ne **jamais** créer, générer ni proposer de fichier dans `src/Migrations/` (ni `Version*.php`, ni équivalent).
+- Ne pas exécuter `make:migration` / `doctrine:migrations:diff` au nom de l’utilisateur pour produire un fichier de migration.
+- Lors de changements d’entités ou de schéma : décrire les modifications SQL ou le mapping attendu en texte, et indiquer que **l’utilisateur rédigera la migration manuellement**.
+
+Les ajustements de schéma côté code (entités, annotations ORM, etc.) restent autorisés ; seule la **création de fichiers de migration** est interdite.

@@ -1,0 +1,80 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">VIEW SUPPLIER <span class="text-color-yellow">{{ entity.id }} - {{ entity.name }}</span></h3>
+                </div>
+
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Name :</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.name }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Type :</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.type }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Address</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.address }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Phone</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.phone }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Main contact</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.mainContact }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Email</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.email }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Bank detail</strong></p></div>
+                            <div class="col-sm-9"><p>{{ entity.bankDetail }}</p></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Status</strong></p></div>
+                            <div class="col-sm-9">
+                                <span class="label label-table label-{{ entity.statusClass }}">{{ entity.statusLabel }}</span>
+                            </div>
+                        </div>
+                        {% if entity.brn %}
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>BRN</strong></p></div>
+                            <div class="col-sm-9"><a target="_blank" href="{{ vich_uploader_asset(entity, 'brnFile') }}">Download BRN ({{ entity.brn }})</a></div>
+                        </div>
+                        {% endif %}
+                        {% if entity.directorId %}
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Director ID</strong></p></div>
+                            <div class="col-sm-9"><p><a target="_blank" href="{{ vich_uploader_asset(entity, 'directorIdFile') }}">Download Director ID ({{ entity.directorId }})</a></p></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <a href="{{ path('admin_supplier_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <a href="{{ path('admin_supplier_edit', {'supplier': entity.id}) }}" class="btn btn-info btn-lg">EDIT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

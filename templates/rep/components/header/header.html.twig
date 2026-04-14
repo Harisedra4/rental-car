@@ -1,0 +1,69 @@
+
+<!--NAVBAR-->
+<header id="navbar">
+    <div id="navbar-container" class="boxed">
+        <div class="navbar-header">
+            <a href="{{ path('rep_job_assignment_list') }}" class="navbar-brand">
+                <div class="brand-title">
+                    <span class="brand-text"><img src="{{ asset('assets/img/logo-2.png') }}" alt=""></span>
+                </div>
+            </a>
+        </div>
+        <div class="navbar-content clearfix">
+            <ul class="nav navbar-top-links pull-left">
+                <li class="{% if  app.request.attributes.get('_route') starts with  'rep_job_assignment' %}active{% endif %}">
+                    <a href="{{ path('rep_job_assignment_list') }}">JOB ASSIGNMENTS</a>
+                </li>
+                <li class="{% if  app.request.attributes.get('_route') starts with  'expenses_incurred' %}active{% endif %}">
+                    <a href="{{ path('expenses_incurred_list') }}" >EXPENSES</a>
+                </li>
+                 <li class="{% if  app.request.attributes.get('_route') starts with  'incident_list' %}active{% endif %}">
+                    <a href="{{ path('incident_list') }}" >INCIDENT</a>
+                </li>
+            </ul>
+            <ul class="nav navbar-top-links pull-right">
+                {% include 'components/_interface_switcher.html.twig' %}
+                <li>
+                    <a href="{{ path('renter_logout') }}">LOG OUT </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+<style>
+/* Dropdown menu custom CSS */
+.menu-has-dropdown {
+    position: relative;
+}
+.menu-has-dropdown > .dropdown-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    min-width: 180px;
+    background: rgba(0,0,0,0.8);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 1000;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border: none;
+    color: #fff;
+    padding-top: 20px;
+}
+.menu-has-dropdown:hover > .dropdown-menu {
+    display: block;
+}
+.menu-has-dropdown > .dropdown-menu > li > a {
+    display: block;
+    padding: 10px 20px;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.menu-has-dropdown > .dropdown-menu > li > a:hover,
+.menu-has-dropdown > .dropdown-menu > li.active > a {
+    background:rgba(0,0,0,0.8);
+}
+</style>

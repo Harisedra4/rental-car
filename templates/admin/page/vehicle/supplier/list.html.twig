@@ -1,0 +1,65 @@
+{% extends "admin/layout.html.twig" %}
+
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">CAR RENTAL SUPPLIERS</h3></div>
+                        <div class="col-md-6">
+                            <a href="{{ path('admin_supplier_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">ADD NEW</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>TYPE</th>
+                            <th>EMAIL</th>
+                            <th>MAIN CONTACT</th>
+                            <th>STATUS</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in pagination.items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.type }}</td>
+                                <td>{{ item.email }}</td>
+                                <td>{{ item.mainContact }}</td>
+                                <td class="text-center"><span class="label label-table label-{{ item.statusClass }}">{{ item.statusLabel }}</span></td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ url('admin_supplier_show', {'supplier': item.id}) }}">View</a></li>
+                                            <li><a href="{{ url('admin_supplier_edit', {'supplier': item.id}) }}">Edit</a></li>
+                                            <li><a href="{{ url('admin_supplier_delete', {'supplier': item.id}) }}">Delete</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% include 'components/list/_pagination.html.twig' with {pagination: pagination} %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

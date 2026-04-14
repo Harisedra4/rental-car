@@ -1,0 +1,164 @@
+{% extends "admin/base.html.twig" %}
+
+{% block body_class %}login-form{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <!-- Overide -->
+    <link href="{{ asset('assets/css/overide.css') }}" rel="stylesheet">
+    <style>
+        .info-wrapper {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        a {
+            text-decoration: none;
+            color: #63b8fd;
+            outline: 0
+        }
+
+        a:hover {
+            text-decoration: none;
+            color: #c1e3ff;
+        }
+
+        @media (min-width: 768px) {
+            .info-wrapper {
+                width: 50%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="info-wrapper">
+        <div class="panel lock-box">
+            <div class="container py-5">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="payment-container">
+                            <!-- Header -->
+                            <div class="header-section text-center">
+                                <h1>{{ paymentLink.booking.vehicle and paymentLink.booking.vehicle.businessLead ? paymentLink.booking.vehicle.businessLead.name : 'IDRIVE Mauritius' }}</h1>
+                                <p class="mb-0">Payment Request Notice on behalf of the {{ paymentLink.booking.vehicle ? paymentLink.booking.vehicle.supplier : 'N/A' }}</p>
+                            </div>
+
+                            <!-- Booking Information -->
+                            <div class="booking-info">
+                                <h3>Booking Information</h3>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>PRN Number:</strong> {{ paymentLink.invoiceNumber }}</p>
+                                        <p><strong>Booking Reference:</strong> {{ paymentLink.bookingRef }}</p>
+                                        <p><strong>Customer:</strong> {{ paymentLink.booking.renter }}</p>
+                                        <p><strong>Phone:</strong> {{ paymentLink.booking.renter.phone }}</p>
+                                        <p><strong>Email:</strong> {{ paymentLink.booking.renter.email }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Supplier:</strong> {{ paymentLink.booking.vehicle ? paymentLink.booking.vehicle.supplier : 'N/A' }}</p>
+                                        <p><strong>Pickup date:</strong> {{ paymentLink.booking and paymentLink.booking.pickupDate ? paymentLink.booking.pickupDate|date('d/m/Y H:i') : 'N/A' }} </p>
+                                        <p>
+                                            <strong>Return date:</strong> {{ paymentLink.booking and paymentLink.booking.returnDate ? paymentLink.booking.returnDate|date('d/m/Y H:i') : 'N/A' }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chargeable Breakdown -->
+                            {% if payment %}
+                                <div class="chargeable-section" style="margin: 30px 0;">
+                                    <h4 style="margin-bottom: 20px;">Chargeable</h4>
+                                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Pay @ Desk - {{ payment ? payment.paymentMethod|payment_method_label : 'By Card' }}</strong></td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6; text-align: right;">{% if chargeable.payAtDeskAmount is not null %}{{ chargeable.payAtDeskAmount }}{% else %}0{% endif %}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>DISBURSEMENT TO</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Rental Car Supplier</strong></td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6; text-align: right;">{% if chargeable.supplierAmount is not null %}{{ chargeable.supplierAmount }}{% else %}0{% endif %}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Ancillary Service Provider</strong></td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6; text-align: right;">{% if chargeable.ancillaryAmount is not null %}{{ chargeable.ancillaryAmount }}{% else %}0{% endif %}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>RFCA Fee</strong></td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6; text-align: right;">{% if chargeable.rcfaAmount is not null %}{{ chargeable.rcfaAmount }}{% else %}0{% endif %}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Digi Platform</strong></td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6; text-align: right;">{% if chargeable.digiAmount is not null %}{{ chargeable.digiAmount }}{% else %}0{% endif %}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Brand Fee</strong></td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #dee2e6; text-align: right;">{% if chargeable.brandAmount is not null %}{{ chargeable.brandAmount }}{% else %}0{% endif %}</td>
+                                        </tr>
+                                    </table>
+                                    <p style="font-size: 0.9em; color: #666; margin-top: 15px;">
+                                        <strong>Payment mode :</strong> depending on selection : Cash / Card, same format if payment is via link but generated as current payment link option from system
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            <!-- Payment Sections -->
+                            {% if paymentLink.rentalPaymentLink %}
+                                <div class="payment-section">
+                                    <div class="row align-items-center">
+                                        <div class="col-12">
+                                            <h4><i class="fas fa-car-side"></i> Rental Payment</h4>
+                                            <p class="mb-0">Pay for your vehicle rental : <strong>Rs {{ paymentLink.rentalAmount|number_format(2, '.', ' ') }}</strong></p>
+                                            <a href="{{ paymentLink.rentalPaymentLink }}" target="_blank">
+                                                {{ paymentLink.rentalPaymentLink }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if paymentLink.servicePaymentLink %}
+                                <div class="payment-section">
+                                    <div class="row align-items-center">
+                                        <div class="col-12">
+                                            <h4><i class="fas fa-tools"></i> Service Payment</h4>
+                                            <p class=" mb-0">Pay for additional services : <strong>Rs {{ paymentLink.serviceAmount|number_format(2, '.', ' ') }}</strong></p>
+                                            <a href="{{ paymentLink.servicePaymentLink }}" target="_blank">
+                                                {{ paymentLink.servicePaymentLink }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if paymentLink.insurancePaymentLink %}
+                                <div class="payment-section">
+                                    <div class="row align-items-center">
+                                        <div class="col-12">
+                                            <h4><i class="fas fa-shield-alt"></i> Insurance Deposit</h4>
+                                            <p class=" mb-0">Pay your insurance deposit: <strong>Rs {{ paymentLink.insuranceAmount|number_format(2, '.', ' ') }}</strong></p>
+                                            <a href="{{ paymentLink.insurancePaymentLink }}" target="_blank">
+                                                {{ paymentLink.insurancePaymentLink }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Footnote -->
+                            <div class="text-center mt-4" style="padding: 20px; border-top: 1px solid #dee2e6;">
+                                <p class="mb-0" style="font-size: 0.9em; color: #EFF2F7">
+                                    <em>Payment being collected on behalf of Rental Car Supplier under IDRIVE Mauritius brand</em>
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+{% endblock %}

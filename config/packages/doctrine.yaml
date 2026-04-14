@@ -1,0 +1,66 @@
+doctrine:
+    dbal:
+        default_connection: default
+        connections:
+            default:
+                driver: 'mysql'
+                server_version: '8.0'
+
+                # only needed for MySQL
+                charset: utf8mb4
+                default_table_options:
+                    charset: utf8mb4
+                    collate: utf8mb4_unicode_ci
+                mapping_types:
+                    enum: string
+                url: '%env(resolve:DATABASE_URL)%'
+            wp:
+                driver: 'mysql'
+                server_version: '5.6'
+                charset: utf8mb4
+                mapping_types:
+                    enum: string
+                default_table_options:
+                    charset: utf8mb4
+                    collate: utf8mb4_unicode_ci
+                url: '%env(resolve:WP_DATABASE_URL)%'
+                options:
+                    readonly: true
+                    1002: 'SET SESSION TRANSACTION READ ONLY'
+    orm:
+        auto_generate_proxy_classes: true
+        default_entity_manager: default
+        entity_managers:
+            default:
+                connection: default
+                naming_strategy: doctrine.orm.naming_strategy.underscore
+                auto_mapping: true
+                dql:
+                    string_functions:
+                        MONTH: DoctrineExtensions\Query\Mysql\Month
+                        YEAR: DoctrineExtensions\Query\Mysql\Year
+                        DATE: DoctrineExtensions\Query\Mysql\Date
+                        JSON_CONTAINS: DoctrineExtensions\Query\Mysql\JsonContains
+                mappings:
+                    App:
+                        is_bundle: false
+                        type: annotation
+                        dir: '%kernel.project_dir%/src/Entity'
+                        prefix: 'App\Entity'
+                        alias: App
+            wp:
+                connection: wp
+                dql:
+                    string_functions:
+                        MONTH: DoctrineExtensions\Query\Mysql\Month
+                        YEAR: DoctrineExtensions\Query\Mysql\Year
+                        DATE: DoctrineExtensions\Query\Mysql\Date
+                        JSON_CONTAINS: DoctrineExtensions\Query\Mysql\JsonContains
+                mappings:
+                    Wp:
+                        is_bundle: false
+                        type: annotation
+                        dir: '%kernel.project_dir%/src/Wp/Entity'
+                        prefix: 'App\Wp\Entity'
+                        alias: Wp
+

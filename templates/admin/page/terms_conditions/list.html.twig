@@ -1,0 +1,55 @@
+{% extends "admin/layout.html.twig" %}
+
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">TERMS & CONDITIONS LISTING</h3></div>
+                        <div class="col-md-6"><a href="{{ path('admin_terms_conditions_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">CREATE NEW</a></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>TITLE</th>
+                            <th>DESCRIPTION</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for term in terms %}
+                            <tr>
+                                <td>{{ term.title }}</td>
+                                <td>{{ term.description | slice(0, 150) ~ '...'}}</td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ url('admin_terms_conditions_edit', {'term': term.id}) }}">EDIT</a></li>
+                                            <li><a href="{{ url('admin_terms_conditions_delete', {'term': term.id}) }}">DELETE</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

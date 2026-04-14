@@ -1,0 +1,562 @@
+{% extends "base.html.twig" %}
+
+{% block stylesheets %}
+    <link href="http://fonts.googleapis.com/css?family=Roboto+Slab:400,300,100,700" rel="stylesheet">
+    <link href="http://fonts.googleapis.com/css?family=Roboto:500,400italic,100,700italic,300,700,500italic,400" rel="stylesheet">
+    <link href="{{ absolute_url(asset('assets/css/bootstrap.min.css')) }}" rel="stylesheet">
+    <link href="{{ absolute_url(asset('assets/css/style.css')) }}" rel="stylesheet">
+    <link href="{{ absolute_url(asset('assets/css/overide.css')) }}" rel="stylesheet">
+
+    <style>
+        body{font-size: 12px; background-color: #ffffff;}
+        .crm-agreement{background-color: #ffffff;}
+        .font-light{
+            font-weight: 100;
+            font-family: Roboto Slab, sans-serif;
+        }
+        .agreement h4.title {
+            background-color: #e6e6e6 !important;
+            padding: 10px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+            font-weight: 100;
+            font-family: Roboto Slab, sans-serif;
+        }
+        .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6, p {line-height: 0.8}
+        .table {margin-bottom: 0;}
+        .table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {padding: 5px;line-height: 1;}
+        p.insurance-policy{line-height: 1.2;}
+        p.condition{line-height: 1.1; padding-left:5px;margin-top: 8px;}
+        img {max-height:150px;}
+        .agreement-terms p { font-size: 8px;}
+
+        /* Force print backgrounds for all browsers */
+        @media print {
+            .agreement h4.title,
+            h4.title {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body_class %}crm-agreement{% endblock %}
+
+{% block body %}
+    <div class="boxed">
+        <div id="container">
+            <div id="page-content">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div id="tab-agreement" class="panel">
+                            {% if commonBooking is not empty %}
+                                <div class="agreement" id="agreement-content">
+                                    <div class="row header">
+                                        <div class="col-xs-7">
+                                            <h4 class="font-light">RENTAL AGREEMENT</h4>
+                                            <h5 class="font-light"><em>NO: #{{ commonBooking.reference }}</em></h5>
+                                            <p><strong><em>24Hrs Support: 230 52577045/ 52510675</em></strong></p>
+                                        </div>
+                                        <div class="col-xs-5">
+                                            <div class="address">
+                                                <h4 class="font-light">IDRIVE Mauritius</h4>
+                                                <p>
+                                                    <strong>
+                                                        34 Cybercity 4th floor
+                                                    </strong>
+                                                </p>
+                                                <p>
+                                                    <strong>
+                                                        Ebene Heights, Ebene
+                                                    </strong>
+                                                </p>
+                                                <p>
+                                                    <strong>
+                                                        Tel: 403 4452 Fax: 230 403 4400
+                                                    </strong>
+                                                </p>
+                                                <p><strong>Email: rentalcars@prebooktravel.com</strong></p>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <h4 class="title renter-title">RENTER DETAILS</h4>
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                <tr>
+                                                    <td><strong>Name:</strong></td>
+                                                    <td>{{ bookingInfo.renter.lastName }} {{ bookingInfo.renter.firstName }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Address:</strong></td>
+                                                    <td>
+                                                        {{ bookingInfo.renter.street }}<br/>
+                                                        {{ bookingInfo.renter.city }}<br/>
+                                                        {{ bookingInfo.renter.country }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Phone Number:</strong></td>
+                                                    <td>{{ bookingInfo.renter.phone }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Email:</strong></td>
+                                                    <td>{{ bookingInfo.renter.email }} </td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <h4 class="title">DRIVER DETAILS</h4>
+                                            {% for driver in commonBooking.drivers %}
+                                                <table class="table table-bordered">
+                                                    <tbody>
+                                                    <tr>
+                                                        <td><strong>Name:</strong></td>
+                                                        <td>{{ driver.firstName }} {{ driver.lastName }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><strong>Address:</strong></td>
+                                                        <td>
+                                                            {{ driver.address }}<br/>
+                                                            {{ driver.city }}<br/>
+                                                            {{ driver.country }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><strong>Phone Number:</strong></td>
+                                                        <td>{{ driver.phone }}</td>
+                                                    </tr>
+                                                    {% if driver.nicNumber is not empty %}
+                                                        <tr>
+                                                            <td><strong>Nic Number:</strong></td>
+                                                            <td>{{ driver.nicNumber }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Driving License:</strong></td>
+                                                            <td>
+                                                                {{ driver.drivingLicense }}
+                                                            </td>
+                                                        </tr>
+                                                    {% else %}
+                                                        <tr>
+                                                            <td><strong> Local Address</strong></td>
+                                                            <td>{{ driver.localAddress }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Passport:</strong></td>
+                                                            <td>
+                                                                {{ driver.passportNumber }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Passport Expiry:</strong></td>
+                                                            <td>
+                                                                {{ driver.passportExpiryMonth }} {{ driver.passportExpiryYear }}
+                                                            </td>
+                                                        </tr>
+                                                    {% endif %}
+                                                    </tbody>
+                                                </table>
+                                                <br>
+                                            {% endfor %}
+
+                                            <h4 class="title">EQUIPMENTS</h4>
+                                            {% if commonBooking.pickup is not empty %}
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                    <tr>
+                                                        <th></th>
+                                                        <th class="text-center">IN</th>
+                                                        <th class="text-center">OUT</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr>
+                                                        <td>Spare Wheel</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.spareWheel %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.spareWheel %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Lifting Jack</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.liftingJack %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.liftingJack %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Toolkit</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.toolKit %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.toolKit %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Aerial</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.aerial %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.aerial %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Fire Extinguisher</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.fireExtinguisher %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.fireExtinguisher %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Cigarette Lighter</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.cigaretteLighter %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.cigaretteLighter %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Wheel Disk</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.wheelDisk %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.wheelDisk %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Triangle</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.triangle %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.triangle %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Fuel</td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.returns is not empty %}
+                                                                {% if commonBooking.returns.equipment.fuel %}
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                {% else %}
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {% if commonBooking.pickup.equipment.fuel %}
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            {% else %}
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            {% endif %}
+
+                                            <h4 class="title">INSURANCE POLICY</h4>
+                                            <p class="insurance-policy">
+                                                Your rental includes CDW as basic insurance cover. However in case of accident damage or loss of equipment the driver is responsible for the all liabilities as may be applicable by the excess amount and or FULL REPAIR COST should driver be in breach of 3.3 of this agreement. Loss of personal property or damage is not covered.
+                                            </p>
+
+                                            <p class="insurance-policy text-center"><strong>DEPOSITS</strong></p>
+                                            <p class="insurance-policy">
+                                                A deposit and estimated rental costs are payable in advance.The deposit is fully refundable within 28 days after return of vehicle unless loss or damage have occurred..
+                                            </p>
+
+                                            {% if commonBooking.pickup is not empty %}
+                                                <hr>
+                                                <p>
+                                                    <strong>Delivered By :</strong> {{ commonBooking.pickup.deliveredBy.name  }}
+                                                    {% if commonBooking.returns is not empty %}
+                                                        <strong>Collected By :</strong> {{ commonBooking.returns.collectedBy.name  }}
+                                                    {% endif %}
+                                                </p>
+                                            {% endif %}
+
+                                            <div class="renter-qrcode">
+                                                <img src="{{ qrCodePath }}" class="img-responsive img-md" data-id="{{ bookingInfo.renter.encodedId }}" alt="QR Code"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <h4 class="title">RENTAL DETAILS / LOCATION</h4>
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                <tr>
+                                                    <td><strong>Pickup:</strong></td>
+                                                    <td>
+                                                        <strong>Date & Time out :</strong> {{ bookingInfo.pickupDate | date('d M Y H:i') }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td></td>
+                                                    <td>
+                                                        <strong>Location :</strong> {{ bookingInfo.pickupInfo.location }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td></td>
+                                                    <td>
+                                                        <strong>Odometer :</strong> {% if commonBooking is not empty and  commonBooking.pickup is not empty %} {{ commonBooking.pickup.odometer }} km {% endif %}
+                                                    </td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td><strong>Return:</strong></td>
+                                                    <td>
+                                                        <strong>Date & Time In :</strong> {{ bookingInfo.returnDate | date('d M Y H:i') }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td></td>
+                                                    <td>
+                                                        <strong>Location :</strong> {{ bookingInfo.returnInfo.location }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td></td>
+                                                    <td>
+                                                        <strong>Odometer :</strong> {% if commonBooking is not empty and  commonBooking.returns is not empty %} {{ commonBooking.returns.odometer }} km {% endif %}
+                                                    </td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <h4 class="title">CAR DETAILS</h4>
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                <tr>
+                                                    <td><strong>Make/Model:</strong></td>
+                                                    <td>{{ bookingInfo.vehType }}</td>
+                                                </tr>
+                                                {% if commonBooking is not empty %}
+                                                    <tr>
+                                                        <td><strong>Registration number:</strong></td>
+                                                        <td>
+                                                            {{ commonBooking.registrationNumber }}
+                                                        </td>
+                                                    </tr>
+                                                {% endif %}
+                                                <tr>
+                                                    <td><strong>Features/ Details:</strong></td>
+                                                    <td>
+                                                        {{ bookingInfo.vehType.bodyType.bodyTypeTitle }} - {{ bookingInfo.vehType.transmissionType.transmissionTypeTitle }} -
+                                                        {{ bookingInfo.vehType.fuelType ? bookingInfo.vehType.fuelType.fuelTypeTitle : '' }} - {{ bookingInfo.vehType.engineCapacity }}
+                                                    </td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                            <div class="text-center">
+                                                <img src="{{ absolute_url(asset('assets/img/agreement/car.png')) }}" alt="car scratch sheet" class="text-center">
+                                                <br><span><b>A</b> Scratch</span> - <span><b>B</b> Light Scratch</span>
+                                            </div>
+
+                                            <h4 class="title">BILLING</h4>
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead>
+                                                    <tr>
+                                                        <td><strong>Item</strong></td>
+                                                        <td class="text-center"><strong>Price</strong></td>
+                                                        <td class="text-center"><strong>Quantity</strong></td>
+                                                        <td class="text-right"><strong>Totals</strong></td>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+
+                                                    {% if commonBooking.payment is not empty %}
+                                                        {% for paymentItem in commonBooking.payment.items %}
+                                                            <tr>
+                                                                <td>{{ paymentItem.title }}</td>
+                                                                <td class="text-center">Rs {{ paymentItem.rate }}</td>
+                                                                <td class="text-center">{{ paymentItem.quantity }}</td>
+                                                                <td class="text-right">Rs {{ paymentItem.totalAmount }}</td>
+                                                            </tr>
+                                                        {% endfor %}
+
+                                                        <tr>
+                                                            <td class="thick-line"></td>
+                                                            <td class="thick-line"></td>
+                                                            <td class="thick-line text-center"><strong>Total </strong></td>
+                                                            <td class="thick-line text-right"><strong>Rs {{ commonBooking.payment.totalAmount }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="no-line"></td>
+                                                            <td class="no-line"></td>
+                                                            <td class="no-line text-center"><strong>Deposit</strong></td>
+                                                            <td class="no-line text-right"><strong>Rs {{ commonBooking.payment.deposit }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="no-line"></td>
+                                                            <td class="no-line"></td>
+                                                            <td class="no-line text-center"><strong>Due</strong></td>
+                                                            <td class="no-line text-right"><strong>Rs {{ commonBooking.payment.due }}</strong></td>
+                                                        </tr>
+                                                    {% endif %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            {% if commonBooking.payment is not empty %}
+                                                <div class="table-responsive">
+                                                    <table class="table">
+                                                        <tbody>
+                                                        <tr>
+                                                            <td class="no-line"><strong>Payment By Cash</strong></td>
+                                                            <td class="no-line">Rs {{ commonBooking.payment.paymentTypeCash }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="no-line"><strong>Payment By Cheque</strong></td>
+                                                            <td class="no-line">Rs {{ commonBooking.payment.paymentTypeCheque }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="no-line"><strong>Payment By Card</strong></td>
+                                                            <td class="no-line">Rs {{ commonBooking.payment.paymentTypeCard }}</td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            {% endif %}
+
+                                            <p class="condition"><strong>I have read the terms and conditions of the rental agreement as printed on versa and agree hereto.</strong></p>
+                                            <p class="condition"><strong>Renter is liable for all parking and Traffic contravention.</strong></p>
+
+                                            <p style="margin-top: 40px">SIGNATURE: .............................</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="page-break-before: always">
+                    <div class="col-lg-12">
+                        <div class="agreement-terms">
+                            <h3 class="text-center font-light">Terms and Conditions of Rental Agreement</h3>
+                            <div class="row">
+                                <div class="col-xs-6">
+                                    {% for term in terms %}
+                                        {% if loop.index < 5 %}
+                                            <p><b>{{ term.title }}</b></p>
+                                            {{ term.description | raw }}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <div class="signature" style="margin-top:40px;">
+                                        <p><b>READ AND APPROVED : ........................................</b></p>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6">
+                                    {% for term in terms %}
+                                        {% if loop.index >= 5 %}
+                                            <p><b>{{ term.title }}</b></p>
+                                            {{ term.description | raw }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

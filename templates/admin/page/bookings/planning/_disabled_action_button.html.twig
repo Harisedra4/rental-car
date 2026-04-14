@@ -1,0 +1,13 @@
+{% set tooltip_message = tooltip_message|default('No action available at this stage') %}
+<div class="my-btn-group">
+    <div class="my-dropdown tooltip-wrapper">
+        <button class="btn btn-secondary dropdown-toggle dropdown-toggle-icon" 
+                type="button"
+                disabled >
+            Action
+            <i class="dropdown-caret fa fa-caret-down"></i>
+        </button>
+        <span class="tooltip-text">{{ tooltip_message }}</span>
+
+    </div>
+</div>

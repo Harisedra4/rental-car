@@ -1,0 +1,465 @@
+{# Modal for assigning partially free vehicles to bookings #}
+<style>
+.assign-vehicle-modal .modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+.assign-vehicle-modal .modal-title {
+    color: #495057;
+    font-weight: 600;
+}
+.assign-vehicle-modal .booking-info {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+.assign-vehicle-modal .confirmation-questions {
+    margin-top: 20px;
+}
+.assign-vehicle-modal .checkbox label {
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+.assign-vehicle-modal .checkbox small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+}
+.assign-vehicle-modal .modal-footer .btn {
+    min-width: 120px;
+}
+</style>
+
+<div class="modal fade assign-vehicle-modal" id="assignVehicleModal" tabindex="-1" role="dialog" aria-labelledby="assignVehicleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="assignVehicleModalLabel">
+                    <i class="fa fa-car text-warning"></i>
+                    Assign Vehicle to Booking
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning" id="modal-assign-alert">
+                    <h5><i class="fa fa-exclamation-triangle"></i> Important Notice</h5>
+                    <p id="modal-assign-warning-message">This vehicle is partially free and has future reservations.</p>
+                </div>
+
+                <div class="booking-info">
+                    <h5>Booking Details:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Reference:</strong> <span id="modal-assign-reference"></span></p>
+                            <p><strong>Period:</strong> <span id="modal-assign-booking-period"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>New Vehicle:</strong> <span id="modal-assign-vehicle-info"></span></p>
+                            <p id="modal-assign-vehicle-status-row"><strong>Status:</strong> <span id="modal-assign-vehicle-status"></span></p>
+                        </div>
+                    </div>
+                    <div class="row" id="modal-assign-current-vehicle-row" style="display: none;">
+                        <div class="col-md-12">
+                            <p><strong>Current Vehicle:</strong> <span id="modal-assign-current-vehicle-info"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="confirmation-questions">
+                    <h5 id="modal-assign-question">Please confirm your action:</h5>
+
+                    <!-- Radio options for non-overlapping partially free vehicles -->
+                    <div id="modal-assign-choice-options" style="display: none;">
+                        <div class="form-group">
+                            <div class="radio">
+                                <label>
+                                    <input type="radio" name="assign_choice" id="assign-choice-maintain" value="maintain">
+                                    <strong>Allocate for this booking and maintain all future bookings</strong>
+                                    <br>
+                                    <small class="text-muted">The vehicle will be assigned to this booking without affecting future reservations.</small>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="radio">
+                                <label>
+                                    <input type="radio" name="assign_choice" id="assign-choice-unassign" value="unassign">
+                                    <strong>Allocate for this booking and unassign it for all future bookings</strong>
+                                    <br>
+                                    <small class="text-muted">The vehicle will be assigned to this booking and removed from all future reservations.</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checkbox for overlapping or vehicle change scenarios (notification only) -->
+                    <div id="modal-assign-checkbox-confirm" style="display: none;">
+                        <div class="form-group">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" id="assign-check-confirm" name="confirm_assign">
+                                    <strong id="assign-confirmation-text">I understand and want to proceed</strong>
+                                    <br>
+                                    <small class="text-muted" id="assign-confirmation-description">
+                                        This action will assign the vehicle to this booking.
+                                    </small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="affected-assign-bookings-info" class="alert alert-info" style="display: none;">
+                        <h6><i class="fa fa-info-circle"></i> Affected Future Bookings:</h6>
+                        <ul id="affected-assign-bookings-list"></ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-success" id="confirm-assign-vehicle" disabled>
+                    <i class="fa fa-check"></i> Confirm Assignment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    let currentAssignData = null;
+    let affectedAssignBookings = [];
+    let hasOverlap = false;
+
+    // Function to check for date overlaps
+    function checkDateOverlaps(vehicleId, bookingReference, startDate, endDate) {
+        return $.ajax({
+            url: '{{ path("admin_planning_check_vehicle_overlap") }}',
+            method: 'GET',
+            data: {
+                vehicleId: vehicleId,
+                bookingReference: bookingReference,
+                startDate: startDate,
+                endDate: endDate
+            }
+        });
+    }
+
+    // Function to get future bookings for current vehicle
+    function getCurrentVehicleFutureBookings(bookingReference) {
+        return $.ajax({
+            url: '{{ path("admin_planning_get_affected_bookings") }}',
+            method: 'GET',
+            data: {
+                reference: bookingReference
+            }
+        });
+    }
+
+    // Function to display modal for vehicle change scenario
+    function showVehicleChangeModal(data) {
+        currentAssignData = data;
+
+        // Hide radio options, show checkbox
+        $('#modal-assign-choice-options').hide();
+        $('#modal-assign-checkbox-confirm').show();
+
+        // Populate modal with booking information
+        $('#modal-assign-reference').text(data.reference);
+        $('#modal-assign-booking-period').text(data.period);
+        $('#modal-assign-vehicle-info').text(data.vehicleInfo);
+
+        // Show current vehicle info
+        $('#modal-assign-current-vehicle-info').text(data.currentVehicleInfo);
+        $('#modal-assign-current-vehicle-row').show();
+        $('#modal-assign-vehicle-status-row').hide();
+
+        // Scenario 3: Vehicle change - NOTIFICATION ONLY (automatic unassignment)
+        $('#modal-assign-alert').removeClass('alert-warning').addClass('alert-danger');
+        $('#modal-assign-warning-message').text('This booking already has an assigned vehicle. Accepting this new assignation will automatically unassign the current vehicle from all future bookings.');
+        $('#modal-assign-question').text('Do you want to proceed?');
+        $('#assign-confirmation-text').text('I understand that the current vehicle will be unassigned from all future bookings');
+        $('#assign-confirmation-description').text('This action will assign the new vehicle to this booking and automatically remove the current vehicle from all future reservations.');
+
+        // Get future bookings for current vehicle
+        getCurrentVehicleFutureBookings(data.reference)
+            .done(function(response) {
+                affectedAssignBookings = response.affectedBookings || [];
+
+                if (affectedAssignBookings.length > 0) {
+                    const listContainer = $('#affected-assign-bookings-list');
+                    listContainer.empty();
+                    affectedAssignBookings.forEach(function(booking) {
+                        listContainer.append(
+                            '<li><strong>' + booking.reference + '</strong> - ' +
+                            (booking.customerName || 'N/A') + ' (' + booking.period + ')</li>'
+                        );
+                    });
+                    $('#affected-assign-bookings-info').show();
+                } else {
+                    $('#affected-assign-bookings-info').hide();
+                }
+
+                // Show the modal
+                $('#assignVehicleModal').modal('show');
+            })
+            .fail(function(xhr, status, error) {
+                console.error('Failed to load affected bookings:', error);
+                $('#affected-assign-bookings-info').hide();
+                $('#assignVehicleModal').modal('show');
+            });
+    }
+
+    // Function to display modal for combined scenario (vehicle change + partially free)
+    function showCombinedModal(data) {
+        currentAssignData = data;
+
+        // Populate modal with booking information
+        $('#modal-assign-reference').text(data.reference);
+        $('#modal-assign-booking-period').text(data.period);
+        $('#modal-assign-vehicle-info').text(data.vehicleInfo);
+
+        // Show current vehicle info
+        $('#modal-assign-current-vehicle-info').text(data.currentVehicleInfo);
+        $('#modal-assign-current-vehicle-row').show();
+        $('#modal-assign-vehicle-status-row').show();
+        $('#modal-assign-vehicle-status').text(data.vehicleStatus);
+
+        // Combined scenario: Vehicle change + partially free
+        $('#modal-assign-alert').removeClass('alert-warning').addClass('alert-danger');
+
+        // Check for date overlaps on the new vehicle
+        checkDateOverlaps(data.vehicleId, data.reference, data.startDate, data.endDate)
+            .done(function(response) {
+                hasOverlap = response.hasOverlap || false;
+                const newVehicleAffectedBookings = response.affectedBookings || [];
+
+                // Get future bookings for current vehicle
+                getCurrentVehicleFutureBookings(data.reference)
+                    .done(function(currentResponse) {
+                        const currentVehicleAffectedBookings = currentResponse.affectedBookings || [];
+
+                        // Combine both lists
+                        affectedAssignBookings = [];
+
+                        if (hasOverlap) {
+                            // AVEC chevauchement : Checkbox (notification obligatoire)
+                            $('#modal-assign-choice-options').hide();
+                            $('#modal-assign-checkbox-confirm').show();
+
+                            $('#modal-assign-warning-message').text('This booking already has an assigned vehicle. The new vehicle overlaps with future reservations.');
+                            $('#modal-assign-question').text('Do you want to proceed? This will automatically unassign the current vehicle from future bookings AND unassign the new vehicle from conflicting bookings.');
+                            $('#assign-confirmation-text').text('I understand that both vehicles will be automatically unassigned from their future bookings');
+                            $('#assign-confirmation-description').text('This action will assign the new vehicle to this booking, remove the current vehicle from future reservations, and remove the new vehicle from conflicting reservations.');
+
+                            // Show both lists
+                            const listContainer = $('#affected-assign-bookings-list');
+                            listContainer.empty();
+
+                            if (currentVehicleAffectedBookings.length > 0) {
+                                listContainer.append('<li><strong>Current vehicle will be automatically unassigned from:</strong></li>');
+                                currentVehicleAffectedBookings.forEach(function(booking) {
+                                    listContainer.append(
+                                        '<li style="margin-left: 20px;"><strong>' + booking.reference + '</strong> - ' +
+                                        (booking.customerName || 'N/A') + ' (' + booking.period + ')</li>'
+                                    );
+                                });
+                            }
+
+                            if (newVehicleAffectedBookings.length > 0) {
+                                listContainer.append('<li><strong>New vehicle will be automatically unassigned from:</strong></li>');
+                                newVehicleAffectedBookings.forEach(function(booking) {
+                                    listContainer.append(
+                                        '<li style="margin-left: 20px;"><strong>' + booking.reference + '</strong> - ' +
+                                        (booking.customerName || 'N/A') + ' (' + booking.period + ')</li>'
+                                    );
+                                });
+                            }
+
+                            $('#affected-assign-bookings-info').show();
+                        } else {
+                            // SANS chevauchement : Radio buttons (choix utilisateur pour le nouveau véhicule)
+                            $('#modal-assign-checkbox-confirm').hide();
+                            $('#modal-assign-choice-options').show();
+
+                            $('#modal-assign-warning-message').text('This booking already has an assigned vehicle. The new vehicle is partially free but does not overlap with future reservations.');
+                            $('#modal-assign-question').text('The current vehicle will be automatically unassigned from future bookings. What do you want to do with the new vehicle\'s future bookings?');
+
+                            // Show current vehicle affected bookings
+                            if (currentVehicleAffectedBookings.length > 0) {
+                                const listContainer = $('#affected-assign-bookings-list');
+                                listContainer.empty();
+                                listContainer.append('<li><strong>Current vehicle will be automatically unassigned from:</strong></li>');
+                                currentVehicleAffectedBookings.forEach(function(booking) {
+                                    listContainer.append(
+                                        '<li style="margin-left: 20px;"><strong>' + booking.reference + '</strong> - ' +
+                                        (booking.customerName || 'N/A') + ' (' + booking.period + ')</li>'
+                                    );
+                                });
+                                $('#affected-assign-bookings-info').show();
+                            } else {
+                                $('#affected-assign-bookings-info').hide();
+                            }
+                        }
+
+                        // Show the modal
+                        $('#assignVehicleModal').modal('show');
+                    })
+                    .fail(function(xhr, status, error) {
+                        console.error('Failed to load current vehicle affected bookings:', error);
+                        $('#affected-assign-bookings-info').hide();
+                        $('#assignVehicleModal').modal('show');
+                    });
+            })
+            .fail(function(xhr, status, error) {
+                console.error('Failed to check date overlaps:', error);
+                $('#affected-assign-bookings-info').hide();
+                $('#assignVehicleModal').modal('show');
+            });
+    }
+
+    // Function to display the modal with appropriate message
+    function showAssignModal(data) {
+        currentAssignData = data;
+
+        // Reset modal styling
+        $('#modal-assign-alert').removeClass('alert-danger').addClass('alert-warning');
+        $('#modal-assign-current-vehicle-row').hide();
+        $('#modal-assign-vehicle-status-row').show();
+
+        // Check if this is a combined scenario (vehicle change + partially free)
+        if (data.isVehicleChange && data.isPartiallyFree) {
+            showCombinedModal(data);
+            return;
+        }
+
+        // Check if this is a vehicle change scenario only
+        if (data.isVehicleChange) {
+            showVehicleChangeModal(data);
+            return;
+        }
+
+        // Populate modal with booking information
+        $('#modal-assign-reference').text(data.reference);
+        $('#modal-assign-booking-period').text(data.period);
+        $('#modal-assign-vehicle-info').text(data.vehicleInfo);
+        $('#modal-assign-vehicle-status').text(data.vehicleStatus);
+
+        // Check for date overlaps
+        checkDateOverlaps(data.vehicleId, data.reference, data.startDate, data.endDate)
+            .done(function(response) {
+                hasOverlap = response.hasOverlap || false;
+                affectedAssignBookings = response.affectedBookings || [];
+
+                if (hasOverlap) {
+                    // Scenario 2: Overlapping dates - NOTIFICATION ONLY (automatic unassignment)
+                    // Hide radio options, show checkbox
+                    $('#modal-assign-choice-options').hide();
+                    $('#modal-assign-checkbox-confirm').show();
+
+                    $('#modal-assign-warning-message').text('This vehicle has already been allocated to the following booking and accepting this new assignation will automatically unassign it to all future bookings.');
+                    $('#modal-assign-question').text('Do you want to proceed?');
+                    $('#assign-confirmation-text').text('I understand that this vehicle will be automatically unassigned from all future bookings');
+                    $('#assign-confirmation-description').text('This action will assign the vehicle to this booking and automatically remove it from all future conflicting reservations.');
+
+                    // Show affected bookings
+                    if (affectedAssignBookings.length > 0) {
+                        const listContainer = $('#affected-assign-bookings-list');
+                        listContainer.empty();
+                        affectedAssignBookings.forEach(function(booking) {
+                            listContainer.append(
+                                '<li><strong>' + booking.reference + '</strong> - ' +
+                                (booking.customerName || 'N/A') + ' (' + booking.period + ')</li>'
+                            );
+                        });
+                        $('#affected-assign-bookings-info').show();
+                    } else {
+                        $('#affected-assign-bookings-info').hide();
+                    }
+                } else {
+                    // Scenario 1: No overlap - USER CHOICE (radio buttons)
+                    // Hide checkbox, show radio options
+                    $('#modal-assign-checkbox-confirm').hide();
+                    $('#modal-assign-choice-options').show();
+
+                    $('#modal-assign-warning-message').text('This vehicle is partially free but the selected period does not overlap with future reservations.');
+                    $('#modal-assign-question').text('Please select an option:');
+                    $('#affected-assign-bookings-info').hide();
+                }
+
+                // Show the modal
+                $('#assignVehicleModal').modal('show');
+            })
+            .fail(function(xhr, status, error) {
+                console.error('Failed to check date overlaps:', error);
+                // Default to scenario 1 if we can't check
+                hasOverlap = false;
+                affectedAssignBookings = [];
+                $('#modal-assign-warning-message').text('This vehicle is partially free and has future reservations.');
+                $('#modal-assign-question').text('Would you like to allocate it for this booking and maintain all future bookings?');
+                $('#assign-confirmation-text').text('Yes, allocate for this booking and maintain all future bookings');
+                $('#assign-confirmation-description').text('This action will assign the vehicle to this booking.');
+                $('#affected-assign-bookings-info').hide();
+                $('#assignVehicleModal').modal('show');
+            });
+    }
+
+    // Handle checkbox change
+    $('#assign-check-confirm').on('change', function() {
+        const checked = $(this).is(':checked');
+        $('#confirm-assign-vehicle').prop('disabled', !checked);
+    });
+
+    // Handle radio button change
+    $('input[name="assign_choice"]').on('change', function() {
+        const checked = $('input[name="assign_choice"]:checked').length > 0;
+        $('#confirm-assign-vehicle').prop('disabled', !checked);
+    });
+
+    // Handle confirmation
+    $('#confirm-assign-vehicle').on('click', function() {
+        if (!currentAssignData) return;
+
+        // Get user choice for non-overlapping scenario
+        const userChoice = $('input[name="assign_choice"]:checked').val();
+        const finalChoice = userChoice || 'unassign'; // Default to unassign if checkbox scenario
+
+        // Set the hidden flags to indicate confirmation
+        window.assignVehicleConfirmed = true;
+        window.assignVehicleHasOverlap = hasOverlap;
+        window.assignVehicleUserChoice = finalChoice;
+
+        // Add a hidden input to the form to send the user choice to the server
+        const form = $('form');
+
+        // Remove existing hidden input if any
+        form.find('input[name="user_assignment_choice"]').remove();
+
+        // Add new hidden input with user choice
+        form.append('<input type="hidden" name="user_assignment_choice" value="' + finalChoice + '">');
+
+        // Close the modal
+        $('#assignVehicleModal').modal('hide');
+
+        // Submit the form
+        form.submit();
+    });
+
+    // Reset modal when closed
+    $('#assignVehicleModal').on('hidden.bs.modal', function() {
+        $('#assign-check-confirm').prop('checked', false);
+        $('input[name="assign_choice"]').prop('checked', false);
+        $('#confirm-assign-vehicle').prop('disabled', true);
+        currentAssignData = null;
+        affectedAssignBookings = [];
+        hasOverlap = false;
+    });
+
+    // Expose the showAssignModal function globally
+    window.showAssignModal = showAssignModal;
+});
+</script>

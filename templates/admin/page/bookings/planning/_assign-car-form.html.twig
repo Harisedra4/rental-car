@@ -1,0 +1,76 @@
+{{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+<div class="row">
+    <div class="col-sm-2"></div>
+    <div class="col-sm-8">
+        {% if errors|length > 0 %}
+            <div class="alert alert-danger">
+                <ul>
+                    {% for error in errors %}
+                        <li><strong>{{ error.cause.propertyPath }}</strong> {{ error.message }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+<div class="row">
+    <div class="col-12 col-sm-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title">Vehicle Details</h4>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    {{ form_label(form.vehicle) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.vehicle) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title">Booking Info</h4>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td class="text-bold"> Reference:</td>
+                        <td>{{ booking.reference }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Pickup:</td>
+                        <td>
+                            {{ booking.pickupDate | date('d M Y H:i') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Return:</td>
+                        <td>{{ booking.returnDate | date('d M Y H:i') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-bold">Vehicle:</td>
+                        <td>{{ booking.vehType }} {{ booking.vehType and booking.vehType.priceGroup != "" ? " | Category : " ~ booking.vehType.priceGroup : "" }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row text-right">
+    <div class="panel-body col-12">
+        <a href="{{ path('admin_planning_list', {
+            'keyword': filters.keyword|default(''),
+            'renterId': filters.renterId|default(''),
+            'bookingStatus': filters.bookingStatus|default(''),
+            'vehicleNumber': filters.vehicleNumber|default(''),
+            'dateRange': filters.dateRange|default('')
+        }) }}" class="btn btn-primary btn-lg">BACK</a>
+        <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+    </div>
+</div>

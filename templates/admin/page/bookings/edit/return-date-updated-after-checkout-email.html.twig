@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Return Date Updated</title>
+</head>
+<body style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #000;">Dear {{ customerName }},</h2>
+
+    <p>
+        The <strong>return date/time</strong> of your booking
+        <strong>#{{ reference }}</strong> has been updated after your vehicle has been checked out.
+    </p>
+
+    <p>
+        <strong>Previous return date:</strong>
+        {{ oldReturnDate|date('d M Y H:i') }}<br>
+        <strong>New return date:</strong>
+        {{ newReturnDate|date('d M Y H:i') }}
+    </p>
+
+    {% if oldPickupDate is defined and newPickupDate is defined %}
+        <p>
+            Pickup date remains:
+            <strong>{{ newPickupDate|date('d M Y H:i') }}</strong>
+        </p>
+    {% endif %}
+
+    <p>
+        If this change is not expected or if you have any questions,
+        please contact our team as soon as possible.
+    </p>
+
+    <p>Best regards,<br>Car Rental Mauritius</p>
+</div>
+</body>
+</html>
+
+

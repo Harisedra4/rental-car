@@ -1,0 +1,174 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">VIEW VEHICLE <span
+                                class="text-color-yellow">{{ entity.id }} - {{ entity.number }} - {{ entity.legacyModel }}</span>
+                    </h3>
+                </div>
+
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Image</strong></p></div>
+                            <div class="col-sm-9"><img style="height: 100px"
+                                                       src="https://www.rentalcars-mauritius.com/wp-content/uploads/CarRentalGallery/thumb_{{ entity.legacyModel.itemImage1 }}"
+                                                       alt=""></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Number</strong></p></div>
+                            <div class="col-sm-9">{{ entity.number }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Model</strong></p></div>
+                            <div class="col-sm-9">{{ entity.legacyModel }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Supplier</strong></p></div>
+                            <div class="col-sm-9">{{ entity.supplier }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Business Lead</strong></p></div>
+                            <div class="col-sm-9">
+                                {% if entity.businessLead %}
+                                    {{ entity.businessLead.name }}
+                                {% else %}
+                                    <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Luggage capacity</strong></p></div>
+                            <div class="col-sm-9">{{ entity.legacyModel.maxLuggage }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Category</strong></p></div>
+                            <div class="col-sm-9">{{ entity.legacyModel.priceGroup.priceGroupName }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Fuel Type</strong></p></div>
+                            <div class="col-sm-9">{{ entity.legacyModel.fuelType.fuelTypeTitle }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Features</strong></p></div>
+                            <div class="col-sm-9">
+                                <ul>
+                                    {% for feature in entity.legacyModel.features %}
+                                        <li>{{ feature.feature.featureTitle }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Transmission Type</strong></p></div>
+                            <div class="col-sm-9">{{ entity.legacyModel.transmissionType.transmissionTypeTitle }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Information</strong></p></div>
+                            <div class="col-sm-9">{{ entity.information }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Insurance renewal date</strong></p></div>
+                            <div class="col-sm-9">
+                                {% if entity.insuranceRenewalDate is not null %}
+                                    {{ entity.insuranceRenewalDate|date('d/m/Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Road tax renewal</strong></p></div>
+                            <div class="col-sm-9">
+                                {% if entity.roadTaxRenewal is not null %}
+                                    {{ entity.roadTaxRenewal|date('d/m/Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Fitness test date</strong></p></div>
+                            <div class="col-sm-9">
+                                {% if entity.fitnessTestDate is not null %}
+                                    {{ entity.fitnessTestDate|date('d/m/Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>PSVL renewal date</strong></p></div>
+                            <div class="col-sm-9">
+                                {% if entity.psvlRenewal is not null %}
+                                    {{ entity.psvlRenewal|date('d/m/Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Status</strong></p></div>
+                            <div class="col-sm-9">
+                                <span class="label label-table label-{{ entity.statusClass }}">{{ entity.statusLabel }}</span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3"><p><strong>Blocking periods</strong></p></div>
+                            <div class="col-sm-9">
+                                {% if entity.blockingPeriods is not empty %}
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Start Date</th>
+                                                    <th>End Date</th>
+                                                    <th>Duration</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for blockingPeriod in entity.blockingPeriods %}
+                                                    <tr>
+                                                        <td>{{ blockingPeriod.startDate|date('d/m/Y') }}</td>
+                                                        <td>{{ blockingPeriod.endDate|date('d/m/Y') }}</td>
+                                                        <td>
+                                                            {% set duration = blockingPeriod.endDate.diff(blockingPeriod.startDate) %}
+                                                            {{ duration.days + 1 }} day(s)
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <p class="text-muted">No blocking periods defined</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <a href="{{ path('admin_vehicle_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <a href="{{ path('admin_vehicle_edit', {'vehicle': entity.id}) }}"
+                               class="btn btn-info btn-lg">EDIT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            async:
+                dsn: 'doctrine://default'
+                options:
+                    queue_name: async_notifications
+            failed: 'doctrine://default?queue_name=failed'
+
+        routing:
+            'App\Message\SendWhatsAppMessage': async

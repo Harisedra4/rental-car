@@ -1,0 +1,157 @@
+
+<!--NAVBAR-->
+<header id="navbar">
+    <div id="navbar-container" class="boxed">
+        <div class="navbar-header">
+            <a href="{{ path('admin_dashboard') }}" class="navbar-brand">
+                <div class="brand-title">
+                    <span class="brand-text"><img src="{{ asset('assets/img/logo-2.png') }}" alt=""></span>
+                </div>
+            </a>
+        </div>
+        <div class="navbar-content clearfix">
+            <ul class="nav navbar-top-links pull-left">
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') == 'admin_dashboard' or app.request.attributes.get('_route') == 'admin_rental_sales' or app.request.attributes.get('_route') == 'admin_transaction_list' %}active{% endif %}">
+                    <a href="{{ path('admin_dashboard') }}">DASHBOARD</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if app.request.attributes.get('_route') == 'admin_dashboard' %}active{% endif %}">
+                            <a href="{{ path('admin_dashboard') }}">STATS</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_rental_sales' %}active{% endif %}">
+                            <a href="{{ path('admin_rental_sales_index') }}">RENTAL SALES</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') == 'admin_transaction_list' %}active{% endif %}">
+                            <a href="{{ path('admin_transaction_list') }}">OTHER SALES</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') starts with 'sales_report' or app.request.attributes.get('_route') starts with 'sales_report'%}active{% endif %}">
+                    <a href="{{ path('sales_report_list') }}">REPORTING</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_vehicle' or app.request.attributes.get('_route') starts with 'admin_business_lead' %}active{% endif %}">
+                            <a href="{{ path('sales_report_list') }}">SALES REPORT</a>
+                        </li>
+{#                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_inventory' %}active{% endif %}">#}
+{#                            <a href="{{ path('admin_vehicle_inventory_index') }}">INVENTORY</a>#}
+{#                        </li>#}
+                    </ul>
+                </li>
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') starts with 'admin_vehicle' or app.request.attributes.get('_route') starts with 'admin_inventory'%}active{% endif %}">
+                    <a href="{{ path('admin_vehicle_list') }}">FLEET</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_vehicle' or app.request.attributes.get('_route') starts with 'admin_business_lead' %}active{% endif %}">
+                            <a href="{{ path('admin_vehicle_list') }}">VEHICLES</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_inventory' %}active{% endif %}">
+                            <a href="{{ path('admin_vehicle_inventory_index') }}">INVENTORY</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') starts with 'admin_bookings' or app.request.attributes.get('_route') starts with 'admin_manual_booking' or app.request.attributes.get('_route') starts with 'admin_planning' or app.request.attributes.get('_route') starts with 'admin_payment_link' or app.request.attributes.get('_route') starts with 'admin_agreement'%}active{% endif %}">
+                    <a href="{{ path('admin_planning_list') }}">RENTAL MANAGER</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if  app.request.attributes.get('_route') == 'admin_bookings_list'%}active{% endif %}">
+                            <a href="{{ path('admin_bookings_list') }}">ONLINE BOOKINGS</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_manual_booking' %}active{% endif %}">
+                            <a href="{{ path('admin_manual_booking_list') }}">OFFLINE BOOKINGS</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_planning' %}active{% endif %}">
+                            <a href="{{ path('admin_planning_list') }}">RESERVATIONS & PLANNER</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_payment_link' %}active{% endif %}">
+                            <a href="{{ path('admin_payment_link_list') }}">PAYMENT LINKS</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_agreement' %}active{% endif %}">
+                            <a href="{{ path('admin_agreement') }}">AGREEMENT</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') starts with 'admin_supplier' or app.request.attributes.get('_route') starts with 'admin_vendor' or app.request.attributes.get('_route') starts with 'admin_business_lead'%}active{% endif %}">
+                    <a href="{{ path('admin_supplier_list') }}">PARTNERS</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_supplier' %}active{% endif %}">
+                            <a href="{{ path('admin_partner_list') }}">RENTAL CAR PARTNER</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_supplier' %}active{% endif %}">
+                            <a href="{{ path('admin_supplier_list') }}">CAR RENTAL SUPPLIER</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_vendor' %}active{% endif %}">
+                            <a href="{{ path('admin_vendor_list') }}">MERCHANT</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_vendor' %}active{% endif %}">
+                            <a href="{{ path('admin_business_lead_list') }}" >RCFA</a>
+                        </li>
+                    </ul>
+                </li>
+                {% if is_granted('ROLE_SUPER_ADMIN') %}
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') starts with 'admin_terms_conditions'%}active{% endif %}">
+                    <a href="{{ path('admin_terms_conditions') }}">SETTINGS</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_user' and not app.request.attributes.get('_route') starts with 'admin_user_category' %}active{% endif %}">
+                            <a href="{{ path('admin_terms_conditions') }}">TERM & CONDITIONS</a>
+                        </li>
+{#                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_user_category' %}active{% endif %}">#}
+{#                            <a href="{{ path('admin_whatsapp_notification_template_list') }}">WHATSAPP NOTIFICATION</a>#}
+{#                        </li>#}
+                    </ul>
+                </li>
+                <li class="menu-has-dropdown {% if  app.request.attributes.get('_route') starts with 'admin_user'%}active{% endif %}">
+                    <a href="{{ path('admin_user_list') }}">USERS</a>
+                    <ul class="dropdown-menu">
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_user' and not app.request.attributes.get('_route') starts with 'admin_user_category' %}active{% endif %}">
+                            <a href="{{ path('admin_user_list') }}">USER</a>
+                        </li>
+                        <li class="{% if app.request.attributes.get('_route') starts with 'admin_user_category' %}active{% endif %}">
+                            <a href="{{ path('admin_user_category_list') }}">CATEGORY</a>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+            <ul class="nav navbar-top-links pull-right">
+                {% include 'components/_interface_switcher.html.twig' %}
+                <li>
+                    <a href="{{ path('renter_logout') }}">LOG OUT </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+<style>
+/* Dropdown menu custom CSS */
+.menu-has-dropdown {
+    position: relative;
+}
+.menu-has-dropdown > .dropdown-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    min-width: 180px;
+    background: rgba(0,0,0,0.8);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 1000;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border: none;
+    color: #fff;
+    padding-top: 20px;
+}
+.menu-has-dropdown:hover > .dropdown-menu {
+    display: block;
+}
+.menu-has-dropdown > .dropdown-menu > li > a {
+    display: block;
+    padding: 10px 20px;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.menu-has-dropdown > .dropdown-menu > li > a:hover,
+.menu-has-dropdown > .dropdown-menu > li.active > a {
+    background:rgba(0,0,0,0.8);
+}
+</style>

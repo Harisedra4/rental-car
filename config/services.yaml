@@ -1,0 +1,284 @@
+parameters:
+imports:
+    - { resource: 'parameters/' }
+    - { resource: 'services/' }
+services:
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            $fromAddress: '%mailer.from_address%'
+
+    App\:
+        resource: '../src/*'
+        exclude: '../src/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}'
+
+
+
+    App\Controller\:
+        resource: '../src/Controller'
+        tags: ['controller.service_arguments']
+
+    App\Legacy\Service\Database\Connector:
+        arguments:
+            $config: '%env(WP_DATABASE_URL)%'
+
+    App\Service\Booking\Provider\ManualBookingInfoProvider:
+        tags: ['app.booking_info_provider']
+
+    App\Service\Booking\Provider\RegularBookingInfoProvider:
+        tags: ['app.booking_info_provider']
+
+    App\Validator\Pickup\ManualBookingPickupValidator:
+        tags: ['app.pickup_validator']
+
+    App\Validator\Pickup\RegularBookingPickupValidator:
+        tags: ['app.pickup_validator']
+
+    App\Validator\Checkin\ManualBookingCheckinValidator:
+        tags: ['app.checkin_validator']
+
+    App\Validator\Checkin\RegularBookingCheckinValidator:
+        tags: ['app.checkin_validator']
+
+    App\Validator\Payment\ManualBookingPaymentValidator:
+        tags: ['app.payment_validator']
+
+    App\Validator\Payment\RegularBookingPaymentValidator:
+        tags: ['app.payment_validator']
+
+    App\Service\Booking\Provider\RegularCommonBookingProcessor:
+        tags: ['app.common_booking_provider']
+
+    App\Service\Booking\Provider\ManualCommonBookingProcessor:
+        tags: ['app.common_booking_provider']
+
+    App\Service\Payment\Initializer\RegularBookingPaymentItemInitializer:
+        tags: ['app.payment_item_initializer']
+
+    App\Service\Payment\Initializer\ManualBookingPaymentItemInitializer:
+        tags: ['app.payment_item_initializer']
+
+    App\Service\Booking\Resolver\BookingInfoResolver:
+        arguments:
+            $providers: !tagged app.booking_info_provider
+
+    App\Service\Payment\Resolver\PaymentItemInitializerResolver:
+        arguments:
+            $initializers: !tagged app.payment_item_initializer
+
+    App\Service\Pickup\PickupValidatorResolver:
+        arguments:
+            $validators: !tagged app.pickup_validator
+
+    App\Service\Booking\Resolver\CommonBookingResolver:
+        arguments:
+            $processors: !tagged app.common_booking_provider
+
+    App\Service\Returns\CheckinValidatorResolver:
+        arguments:
+            $validators: !tagged app.checkin_validator
+
+    App\Service\Payment\PaymentValidatorResolver:
+        arguments:
+            $validators: !tagged app.payment_validator
+
+    # Booking Pickup Processors
+    App\Service\Booking\Processor\LegacyBookingPickupProcessor:
+        tags: ['app.booking_pickup_processor']
+
+    App\Service\Booking\Processor\ManualBookingPickupProcessor:
+        tags: ['app.booking_pickup_processor']
+
+    App\Service\Booking\Resolver\PickupProcessorResolver:
+        arguments:
+            $processors: !tagged app.booking_pickup_processor
+
+    App\Service\Notification\Channel\JobAssignmentWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\JobAssignmentEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PlanningWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PlanningEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PaymentLinkWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PaymentLinkEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\CustomerNotificationWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\CustomerNotificationEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PickupReminderWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PickupReminderEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\ReturnReminderWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\ReturnReminderEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PlanningVehicleSupplierEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PlanningVehicleRcfaEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\PlanningRepCanceledEmailChannel:
+        tags: ['app.notification_channel']
+
+    # Booking Edit (admin) date change notification channels
+    App\Service\Notification\Channel\BookingEditDateChangeClientEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\BookingEditDateChangeClientWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\BookingEditDateChangeSupplierEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\BookingEditDateChangeRcfaEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\BookingEditDateChangeRepEmailChannel:
+        tags: ['app.notification_channel']
+
+    # Date Change Notification Channels
+    App\Service\Notification\Channel\DateChangeEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\DateChangeWhatsAppChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\DateChangeSupplierEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\DateChangeRcfaEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\Channel\DateChangeRepEmailChannel:
+        tags: ['app.notification_channel']
+
+    App\Service\Notification\NotificationChannelResolver:
+        arguments:
+            $channels: !tagged app.notification_channel
+
+    # WhatsApp multi-provider senders (Twilio, puis Wasender)
+    App\Service\WhatsApp\Sender\TwilioWhatsAppSender:
+        tags: ['app.whatsapp_sender']
+
+    App\Service\WhatsApp\Sender\WasenderWhatsAppSender:
+        tags: ['app.whatsapp_sender']
+        arguments:
+            $kernelEnvironment: '%kernel.environment%'
+            $devRedirectTo: '%whatsapp.dev_redirect_to%'
+
+    App\Service\WhatsApp\Sender\WhatsAppSenderResolver:
+        arguments:
+            $senders: !tagged app.whatsapp_sender
+
+    # Interface switching services
+    App\Service\InterfaceSwitcher\DefaultInterfaceProvider:
+        tags: ['app.interface_provider']
+
+    App\Service\InterfaceSwitcher\InterfaceRegistry:
+        arguments:
+            $providers: !tagged app.interface_provider
+
+    # Job Assignment Permission Checkers
+    App\Security\Voter\PermissionChecker\AdminJobAssignmentPermissionChecker:
+        tags: ['app.permission_checker']
+
+    App\Security\Voter\PermissionChecker\RcfaJobAssignmentPermissionChecker:
+        tags: ['app.permission_checker']
+
+    App\Security\Voter\PermissionChecker\PermissionCheckerRegistry:
+        arguments:
+            $checkers: !tagged app.permission_checker
+
+    # Representative Providers
+    App\Service\Representative\AdminRepresentativeProvider:
+        tags: ['app.representative_provider']
+
+    App\Service\Representative\RcfaRepresentativeProvider:
+        tags: ['app.representative_provider']
+
+    App\Service\Representative\RepresentativeProviderResolver:
+        arguments:
+            $providers: !tagged app.representative_provider
+
+    App\Service\Booking\Closure\BookingAgreementDataProvider:
+      arguments:
+        $kernelProjectDir: '%kernel.project_dir%'
+
+    App\Service\Payment\BillingPaymentSyncScheduler:
+        shared: true
+
+    App\EventListener\BillingListener:
+        tags:
+            - { name: doctrine.orm.entity_listener, event: preUpdate, entity: App\Entity\Booking\Billing }
+            - { name: doctrine.orm.entity_listener, event: postUpdate, entity: App\Entity\Booking\Billing }
+        arguments:
+            - '@App\Service\Payment\PaymentBillingSyncService'
+            - '@App\Service\Payment\BillingPaymentSyncScheduler'
+
+    App\EventListener\BillingItemListener:
+        tags:
+            - { name: doctrine.orm.entity_listener, event: postPersist, entity: App\Entity\Booking\BillingItem }
+            - { name: doctrine.orm.entity_listener, event: postUpdate, entity: App\Entity\Booking\BillingItem }
+            - { name: doctrine.orm.entity_listener, event: preRemove, entity: App\Entity\Booking\BillingItem }
+        arguments:
+            - '@App\Service\Payment\BillingPaymentSyncScheduler'
+
+    App\EventListener\BillingPaymentPostFlushSyncSubscriber:
+        tags:
+            - { name: doctrine.event_subscriber }
+        arguments:
+            - '@App\Service\Payment\PaymentBillingSyncService'
+            - '@App\Service\Booking\MergedBookingService'
+            - '@App\Service\Payment\BillingPaymentSyncScheduler'
+
+    App\Service\MobipaidService:
+        arguments:
+            $apiUrl: '%env(MOBIPAID_API_URL)%'
+            $apiKey: '%env(MOBIPAID_API_KEY)%'
+            $templateId: '%env(MOBIPAID_TEMPLATE_ID)%'
+
+    App\Service\Notification\BookingReminderCalendarWindow:
+        arguments:
+            $timezone: '%booking_reminder.timezone%'
+            $calendarDaysBeforeEvent: '%booking_reminder.calendar_days_before_event%'
+            $minuteTolerance: '%booking_reminder.minute_tolerance%'
+            $catchupWindowHours: '%booking_reminder.catchup_window_hours%'
+
+    App\Service\Notification\BookingReminderNotificationService:
+        arguments:
+            $bookingReminderTimezone: '%booking_reminder.timezone%'
+
+    App\Service\Notification\BookingReminderInstantNotificationService:
+        arguments:
+            $bookingReminderTimezone: '%booking_reminder.timezone%'
+            $instantReminderHorizonHours: '%booking_reminder.instant_reminder_horizon_hours%'
+
+    # Wasender WhatsApp Client
+    WasenderApi\SymfonyBundle\Client\WasenderApiClient:
+        factory: ['App\Service\WhatsApp\Factory\WasenderApiClientFactory', 'create']
+        arguments:
+            $apiKey: '%wasender.api_key%'
+
+    # WhatsApp Message Handler avec rate limiting configurable
+    App\MessageHandler\SendWhatsAppMessageHandler:
+        arguments:
+            $rateLimitSeconds: '%env(int:WASENDER_RATE_LIMIT_SECONDS)%'

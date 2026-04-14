@@ -1,0 +1,114 @@
+<div class="panel panel-latestStats">
+    <div class="panel-heading">
+        <h3 class="panel-title">PICKUPS & RETURNS FOR THE DAY</h3>
+    </div>
+    <div class="panel-body">
+        <div class="tab-base mar-no">
+            <!--Nav Tabs-->
+            <ul class="nav nav-tabs">
+                <li class="active"> <a data-toggle="tab" href="#tab-checkout"> Check Out </a> </li>
+                <li> <a data-toggle="tab" href="#tab-checkin"> Check In</a> </li>
+            </ul>
+            <!--Tabs Content-->
+            <div class="tab-content">
+                <div id="tab-checkout" class="tab-pane fade active in">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover toggle-circle">
+                            <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Renter</th>
+                                <th>Pickup</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for booking in pickups %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code }) }}">{{ booking.legacyBooking.bookingReference.code }}</a>
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code }) }}">
+                                        {{ booking.legacyBooking.renter.title }} {{ booking.legacyBooking.renter.lastName }}  {{ booking.legacyBooking.renter.firstName }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code }) }}">
+                                        {{ booking.legacyBooking.bookingPickup.date | date('d M Y') }} <br>
+                                        {{ booking.legacyBooking.bookingPickup.location }}
+                                        </a>
+                                    </td>
+
+                                    {% if booking.legacyBooking.isBlock %}
+                                        <td class="text-center"><span class="label label-table label-danger">Blocked</span></td>
+                                    {% elseif booking.legacyBooking.isCancelled %}
+                                        <td class="text-center"><span class="label label-table label-warning">Canceled</span></td>
+                                    {% elseif booking.booking is empty %}
+                                        <td class="text-center"><span class="label label-table label-info">Awaiting <br/> Check-in</span></td>
+                                    {% elseif booking.booking.pickup is empty %}
+                                        <td class="text-center"><span class="label label-table label-primary">Awaiting <br/> Pick-up</span></td>
+                                    {% else %}
+                                        <td class="text-center"><span class="label label-table label-success">Out</span></td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+
+                        {% if pickups is empty %}
+                            <p><em>No pick-ups for the day</em></p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div id="tab-checkin" class="tab-pane fade">
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Renter</th>
+                            <th>Return</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for booking in returns %}
+                            <tr>
+                                <td>
+                                    <a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code }) }}">{{ booking.legacyBooking.bookingReference.code }}</a>
+                                </td>
+                                <td>
+                                    <a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code }) }}">{{ booking.legacyBooking.renter.title }} {{ booking.legacyBooking.renter.lastName }}  {{ booking.legacyBooking.renter.firstName }}</a>
+                                </td>
+                                <td>
+                                    <a href="{{ path('admin_bookings_view', {'bookingRef': booking.legacyBooking.bookingReference.code }) }}">
+                                    {{ booking.legacyBooking.bookingReturn.date | date('d M Y') }} <br>
+                                    {{ booking.legacyBooking.bookingReturn.location }}
+                                    </a>
+                                </td>
+
+                                {% if booking.legacyBooking.isBlock %}
+                                    <td class="text-center"><span class="label label-table label-danger">Blocked</span></td>
+                                {% elseif booking.legacyBooking.isCancelled %}
+                                    <td class="text-center"><span class="label label-table label-warning">Canceled</span></td>
+                                {% elseif booking.booking is empty %}
+                                    <td class="text-center"><span class="label label-table label-info">Awaiting <br/> Check-in</span></td>
+                                {% elseif booking.booking.pickup is empty %}
+                                    <td class="text-center"><span class="label label-table label-primary">Awaiting <br/> Pick-up</span></td>
+                                {% elseif booking.booking.returns is not empty%}
+                                    <td class="text-center"><span class="label label-table label-success">Returned</span></td>
+                                {% else %}
+                                    <td class="text-center"><span class="label label-table label-primary">Out</span></td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if returns is empty %}
+                        <p><em>No returns for the day</em></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,148 @@
+<div id="tab-payment" class="tab-pane fade">
+    {% if commonBooking is empty %}
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-footer">
+                    <div class="row">
+                        <div class="col-sm-12 text-center">
+                            <p>No payment record available. Online checking is required before proceeding...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% elseif commonBooking is not empty and commonBooking.payment is empty %}
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12 text-center">
+                            <p>No payment record available.</p>
+                            <a href="{{ path('admin_payment_create', {'bookingRef': commonBooking.reference}) }}" class="btn btn-primary">
+                                <i class="fa fa-plus"></i> CREATE PAYMENT
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-md-12">
+        <div class="panel">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-md-9"><h4>PAYMENT SUMMARY</h4></div>
+                    <div class="col-md-3">
+                        <a href="{{ path('admin_payment_edit', {'bookingRef': commonBooking.reference}) }}" class="btn btn-info pull-right">EDIT PAYMENT</a>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <td><strong>Item</strong></td>
+                                    <td class="text-center"><strong>Price</strong></td>
+                                    <td class="text-center"><strong>Quantity</strong></td>
+                                    <td class="text-right"><strong>Totals</strong></td>
+                                </tr>
+                                </thead>
+                                <tbody>
+
+                                {% if commonBooking is not empty %}
+                                    {% for paymentItem in commonBooking.payment.items %}
+                                        <tr>
+                                            <td>{{ paymentItem.title }}</td>
+                                            <td class="text-center">Rs {{ paymentItem.rate }}</td>
+                                            <td class="text-center">{{ paymentItem.quantity }}</td>
+                                            <td class="text-right">Rs {{ paymentItem.totalAmount }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                {% endif %}
+
+                                {% if commonBooking is not empty %}
+                                    <tr>
+                                        <td class="thick-line"></td>
+                                        <td class="thick-line"></td>
+                                        <td class="thick-line text-center"><strong>Total </strong></td>
+                                        <td class="thick-line text-right"><strong>Rs {{ commonBooking.payment.totalAmount }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="no-line"></td>
+                                        <td class="no-line"></td>
+                                        <td class="no-line text-center"><strong>Deposit</strong></td>
+                                        <td class="no-line text-right"><strong>Rs {{ commonBooking.payment.deposit }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="no-line"></td>
+                                        <td class="no-line"></td>
+                                        <td class="no-line text-center"><strong>Due</strong></td>
+                                        <td class="no-line text-right"><strong>Rs {{ commonBooking.payment.due }}</strong></td>
+                                    </tr>
+                                {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h4>PAYMENT METHODS</h4>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <tbody>
+                                    {% if commonBooking is not empty and commonBooking.payment.paymentMethod %}
+                                        <tr>
+                                            <td class="no-line"><strong>Payment Method</strong></td>
+                                            <td class="no-line">{{ commonBooking.payment.paymentMethod|payment_method_label }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="no-line"><strong>Amount</strong></td>
+                                            <td class="no-line">{{ commonBooking.payment.paymentAmount|number_format(2, '.', ',') }}</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-heading">
+                <h4>INSURANCE DEPOSIT</h4>
+            </div>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <td style="width: 20%;"><strong>Payment Method</strong></td>
+                        <td style="width: 25%;"><strong>Amount Pre Authorised</strong></td>
+                        <td style="width: 25%;"><strong>Amount Released</strong></td>
+                    </tr>
+                </thead>
+                <tbody>
+                        {% if insuranceDeposit %}
+                        <tr>
+                            <td>{{ insuranceDeposit.paymentMethod }}</td>
+                            <td>{{ insuranceDeposit.preAuthorisedAmmount }}</td>
+                            <td>{{ insuranceDeposit.releasedAmount }}</td>
+                        </tr>
+                        {% endif %}
+                </tbody>
+            </table>
+          </div>
+        </div>
+    </div>
+    {% endif %}
+</div>

@@ -1,0 +1,483 @@
+<div id="tab-agreement" class="tab-pane fade">
+    {% if booking is not empty %}
+        <div class="agreement" id="agreement-content">
+        <div class="row header">
+            <div class="col-xs-7">
+                <h4>RENTAL AGREEMENT</h4>
+                <h5><strong><em>NO: #{{ booking.reference }}</em></strong></h5>
+                <p><strong><em>24Hrs Support: 230 52577045/ 52510675</em></strong></p>
+            </div>
+            <div class="col-xs-5">
+                <div class="address">
+                    <h4>IDRIVE Mauritius</h4>
+                    <p>
+                        <strong>
+                            34 Cybercity 4th floor
+                        </strong>
+                    </p>
+                    <p>
+                        <strong>
+                            Ebene Heights, Ebene
+                        </strong>
+                    </p>
+                    <p>
+                        <strong>
+                            Tel: 403 4452 Fax: 230 403 4400
+                        </strong>
+                    </p>
+                    <p><strong>Email: rentalcars@prebooktravel.com</strong></p>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-xs-6">
+                <h4 class="title">RENTER DETAILS</h4>
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td><strong>Name:</strong></td>
+                        <td>{{ bookingLegacy.renter.lastName }} {{ bookingLegacy.renter.firstName }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Address:</strong></td>
+                        <td>
+                            {{ bookingLegacy.renter.address }}<br/>
+                            {{ bookingLegacy.renter.city }}<br/>
+                            {{ bookingLegacy.renter.country }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Phone Number:</strong></td>
+                        <td>{{ bookingLegacy.renter.phone }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Email:</strong></td>
+                        <td>{{ bookingLegacy.renter.email }} </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-xs-6">
+                <h4 class="title">CAR DETAILS</h4>
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <td><strong>Make/Model:</strong></td>
+                        <td>{{ bookingLegacy.car.make }} {{ bookingLegacy.car.model }}</td>
+                    </tr>
+                    {% if booking is not empty %}
+                        <tr>
+                            <td><strong>Registration number:</strong></td>
+                            <td>
+                                {{ booking.registrationNumber }}
+                            </td>
+                        </tr>
+                    {% endif %}
+                    <tr>
+                        <td><strong>Features/ Details:</strong></td>
+                        <td>
+                            {{ bookingLegacy.car.body }} - {{ bookingLegacy.car.transmission }} -
+                            {{ bookingLegacy.car.fuel }} - {{ bookingLegacy.car.engineCapacity }}
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-xs-6">
+                <h4 class="title">DRIVER DETAILS</h4>
+                {% for driver in booking.drivers %}
+                    <table class="table table-bordered">
+                        <tbody>
+                        <tr>
+                            <td><strong>Name:</strong></td>
+                            <td>{{ driver.firstName }} {{ driver.lastName }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Address:</strong></td>
+                            <td>
+                                {{ driver.address }}<br/>
+                                {{ driver.city }}<br/>
+                                {{ driver.country }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phone Number:</strong></td>
+                            <td>{{ driver.phone }}</td>
+                        </tr>
+                        {% if driver.nicNumber is not empty %}
+                            <tr>
+                                <td><strong>Nic Number:</strong></td>
+                                <td>{{ driver.nicNumber }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Driving License:</strong></td>
+                                <td>
+                                    {{ driver.drivingLicense }}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td><strong> Local Address</strong></td>
+                                <td>{{ driver.localAddress }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Passport:</strong></td>
+                                <td>
+                                    {{ driver.passportNumber }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Passport Expiry:</strong></td>
+                                <td>
+                                    {{ driver.passportExpiryMonth }} {{ driver.passportExpiryYear }}
+                                </td>
+                            </tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                {% endfor %}
+            </div>
+            <div class="col-xs-6">
+                <h4 class="title">RENTAL DETAILS / LOCATION</h4>
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr>
+                            <td><strong>Pickup:</strong></td>
+                            <td>
+                                <strong>Date & Time out :</strong> {{ bookingLegacy.bookingPickup.date | date('d M Y H:i') }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>
+                                <strong>Location :</strong> {{ bookingLegacy.bookingPickup.location }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>
+                                <strong>Odometer :</strong> {% if booking is not empty and  booking.pickup is not empty %} {{ booking.pickup.odometer }} km {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Return:</strong></td>
+                            <td>
+                                <strong>Date & Time In :</strong> {{ bookingLegacy.bookingReturn.date | date('d M Y H:i') }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>
+                                <strong>Location :</strong> {{ bookingLegacy.bookingReturn.location }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>
+                                <strong>Odometer :</strong> {% if booking is not empty and  booking.returns is not empty %} {{ booking.returns.odometer }} km {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-xs-6">
+                <h4 class="title">EQUIPMENTS</h4>
+                {% if booking.pickup is not empty %}
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th class="text-center">IN</th>
+                                <th class="text-center">OUT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Spare Wheel</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.spareWheel %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.spareWheel %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Lifting Jack</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.liftingJack %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.liftingJack %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Toolkit</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.toolKit %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.toolKit %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Aerial</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.aerial %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.aerial %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Fire Extinguisher</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.fireExtinguisher %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.fireExtinguisher %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Cigarette Lighter</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.cigaretteLighter %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.cigaretteLighter %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Wheel Disk</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.wheelDisk %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.wheelDisk %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Triangle</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.triangle %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.triangle %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Fuel</td>
+                                <td class="text-center">
+                                    {% if booking.returns is not empty %}
+                                        {% if booking.returns.equipment.fuel %}
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        {% else %}
+                                            <span class="glyphicon glyphicon-remove"></span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if booking.pickup.equipment.fuel %}
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    {% else %}
+                                        <span class="glyphicon glyphicon-remove"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                {% endif %}
+
+                <h4 class="title">INSURANCE POLICY</h4>
+                <p>
+                    Your rental includes CDW as basic insurance cover. However in case of accident damage or loss of equipment the driver is responsible for the all liabilities as may be applicable by the excess amount and or FULL REPAIR COST should driver be in breach of 3.3 of this agreement. Loss of personal property or damage is not covered.
+                </p>
+
+                <p class="text-center"><strong>DEPOSITS</strong></p>
+                <p>
+                    A deposit and estimated rental costs are payable in advance.The deposit is fully refundable within 28 days after return of vehicle unless loss or damage have occurred..
+                </p>
+
+                {% if booking.pickup is not empty %}
+                    <hr>
+                    <p>
+                        <strong>Delivered By :</strong> {{ booking.pickup.deliveredBy.name  }}
+                        {% if booking.returns is not empty %}
+                            <strong>Collected By :</strong> {{ booking.returns.collectedBy.name  }}
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                <div class="renter-qrcode">
+                    <img src="{{ qrCodePath }}" class="img-responsive img-md" data-id="{{ bookingLegacy.renter.encodedId }}"/>
+                </div>
+            </div>
+
+            <div class="col-xs-6">
+                <h4 class="title">BILLING</h4>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <td><strong>Item</strong></td>
+                            <td class="text-center"><strong>Price</strong></td>
+                            <td class="text-center"><strong>Quantity</strong></td>
+                            <td class="text-right"><strong>Totals</strong></td>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        {% if booking.payment is not empty %}
+                            {% for paymentItem in booking.payment.items %}
+                                <tr>
+                                    <td>{{ paymentItem.title }}</td>
+                                    <td class="text-center">Rs {{ paymentItem.rate }}</td>
+                                    <td class="text-center">{{ paymentItem.quantity }}</td>
+                                    <td class="text-right">Rs {{ paymentItem.totalAmount }}</td>
+                                </tr>
+                            {% endfor %}
+
+                            <tr>
+                                <td class="thick-line"></td>
+                                <td class="thick-line"></td>
+                                <td class="thick-line text-center"><strong>Total </strong></td>
+                                <td class="thick-line text-right"><strong>Rs {{ booking.payment.totalAmount }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="no-line"></td>
+                                <td class="no-line"></td>
+                                <td class="no-line text-center"><strong>Deposit</strong></td>
+                                <td class="no-line text-right"><strong>Rs {{ booking.payment.deposit }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="no-line"></td>
+                                <td class="no-line"></td>
+                                <td class="no-line text-center"><strong>Due</strong></td>
+                                <td class="no-line text-right"><strong>Rs {{ booking.payment.due }}</strong></td>
+                            </tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if booking.payment is not empty %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <tbody>
+                            <tr>
+                                <td class="no-line"><strong>Payment By Cash</strong></td>
+                                <td class="no-line">Rs {{ booking.payment.paymentTypeCash }}</td>
+                            </tr>
+                            <tr>
+                                <td class="no-line"><strong>Payment By Cheque</strong></td>
+                                <td class="no-line">Rs {{ booking.payment.paymentTypeCheque }}</td>
+                            </tr>
+                            <tr>
+                                <td class="no-line"><strong>Payment By Card</strong></td>
+                                <td class="no-line">Rs {{ booking.payment.paymentTypeCard }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+                <p><strong>I have read the terms and conditions of the rental agreement as printed on versa and agree hereto.</strong></p>
+                <p><strong>Renter is liable for all parking and Traffic contravention.</strong></p>
+
+                <p style="margin-top: 40px">SIGNATURE: .............................</p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+        <p>Agreement is available once online checkin completed.</p>
+    {% endif %}
+</div>

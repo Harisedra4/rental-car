@@ -1,0 +1,214 @@
+{# Modal for unassigning vehicles from bookings #}
+<style>
+.unassign-vehicle-modal .modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+.unassign-vehicle-modal .modal-title {
+    color: #495057;
+    font-weight: 600;
+}
+.unassign-vehicle-modal .booking-info {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+.unassign-vehicle-modal .confirmation-questions {
+    margin-top: 20px;
+}
+.unassign-vehicle-modal .checkbox label {
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+.unassign-vehicle-modal .checkbox small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+}
+.unassign-vehicle-modal .modal-footer .btn {
+    min-width: 120px;
+}
+</style>
+
+<div class="modal fade unassign-vehicle-modal" id="unassignVehicleModal" tabindex="-1" role="dialog" aria-labelledby="unassignVehicleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="unassignVehicleModalLabel">
+                    <i class="fa fa-car text-warning"></i>
+                    Unassign Vehicle from Booking
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h5><i class="fa fa-exclamation-triangle"></i> Important Notice</h5>
+                    <p>This booking has an assigned vehicle. Unassigning this vehicle will affect future vehicle assignments and booking statuses.</p>
+                </div>
+
+                <div class="booking-info">
+                    <h5>Booking Details:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Reference:</strong> <span id="modal-unassign-reference"></span></p>
+                            <p><strong>Customer:</strong> <span id="modal-unassign-customer-name"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Vehicle:</strong> <span id="modal-unassign-vehicle-info"></span></p>
+                            <p><strong>Period:</strong> <span id="modal-unassign-booking-period"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="confirmation-questions">
+                    <h5>Please confirm your actions:</h5>
+                    
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="unassign-check-unassign-current" name="confirm_unassign_current">
+                                <strong>Unassign this vehicle from the current booking</strong>
+                                <br>
+                                <small class="text-muted">
+                                    This action will remove the vehicle assignment from this specific reservation.
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="unassign-check-unassign-future" name="confirm_unassign_future">
+                                <strong>Unassign this vehicle from all future bookings</strong>
+                                <br>
+                                <small class="text-muted">
+                                    This action will remove the vehicle assignment from all future reservations that were automatically assigned to this vehicle.
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="affected-unassign-bookings-info" class="alert alert-info" style="display: none;">
+                        <h6><i class="fa fa-info-circle"></i> Affected Future Bookings:</h6>
+                        <ul id="affected-unassign-bookings-list"></ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-warning" id="confirm-unassign-vehicle" disabled>
+                    <i class="fa fa-car"></i> Confirm Unassignment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    let currentUnassignData = null;
+    let affectedUnassignBookings = [];
+
+    // Handle modal show event - populate data from data attributes
+    $('#unassignVehicleModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget); // Button that triggered the modal
+        var reference = button.data('reference');
+        var customerName = button.data('customer-name');
+        var vehicleInfo = button.data('vehicle-info');
+        var period = button.data('period');
+        var filters = button.data('filters');
+        
+        // Store current data
+        currentUnassignData = {
+            reference: reference,
+            customerName: customerName,
+            vehicleInfo: vehicleInfo,
+            period: period,
+            filters: filters
+        };
+        
+        // Populate modal with booking information
+        $('#modal-unassign-reference').text(reference);
+        $('#modal-unassign-customer-name').text(customerName || 'N/A');
+        $('#modal-unassign-vehicle-info').text(vehicleInfo || 'N/A');
+        $('#modal-unassign-booking-period').text(period || 'N/A');
+        
+        // Load affected bookings
+        loadAffectedUnassignBookings(reference);
+    });
+
+    // Function to load affected future bookings
+    function loadAffectedUnassignBookings(bookingReference) {
+        $.ajax({
+            url: '{{ path("admin_planning_get_affected_bookings") }}',
+            method: 'GET',
+            data: { reference: bookingReference },
+            success: function(response) {
+                affectedUnassignBookings = response.affectedBookings || [];
+                displayAffectedUnassignBookings();
+            },
+            error: function(xhr, status, error) {
+                console.error('Failed to load affected bookings:', error);
+                affectedUnassignBookings = [];
+                displayAffectedUnassignBookings();
+                
+                // Show a warning that we couldn't load affected bookings
+                if (xhr.status !== 404) {
+                    console.warn('Warning: Could not load affected bookings information');
+                }
+            }
+        });
+    }
+
+    // Function to display affected bookings
+    function displayAffectedUnassignBookings() {
+        const listContainer = $('#affected-unassign-bookings-list');
+        const infoContainer = $('#affected-unassign-bookings-info');
+        
+        if (affectedUnassignBookings.length > 0) {
+            listContainer.empty();
+            affectedUnassignBookings.forEach(function(booking) {
+                listContainer.append(
+                    '<li><strong>' + booking.reference + '</strong> - ' + 
+                    booking.customerName + ' (' + booking.period + ')</li>'
+                );
+            });
+            infoContainer.show();
+        } else {
+            infoContainer.hide();
+        }
+    }
+
+    // Handle checkbox changes
+    $('#unassign-check-unassign-current, #unassign-check-unassign-future').on('change', function() {
+        const currentChecked = $('#unassign-check-unassign-current').is(':checked');
+        const futureChecked = $('#unassign-check-unassign-future').is(':checked');
+
+        const allChecked = currentChecked && futureChecked;
+
+        $('#confirm-unassign-vehicle').prop('disabled', !allChecked);
+    });
+
+    // Handle confirmation
+    $('#confirm-unassign-vehicle').on('click', function() {
+        if (!currentUnassignData) return;
+
+        // Simply redirect to the unassign URL
+        window.location.href = '{{ path("admin_planning_unassign_car", {"reference": "PLACEHOLDER"}) }}'.replace('PLACEHOLDER', currentUnassignData.reference);
+    });
+
+    // Reset modal when closed
+    $('#unassignVehicleModal').on('hidden.bs.modal', function() {
+        $('#unassign-check-unassign-current, #unassign-check-unassign-future').prop('checked', false);
+        $('#confirm-unassign-vehicle').prop('disabled', true);
+        currentUnassignData = null;
+        affectedUnassignBookings = [];
+    });
+});
+</script>

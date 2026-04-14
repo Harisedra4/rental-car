@@ -1,0 +1,162 @@
+{% extends "rep/layout.html.twig" %}
+
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css"/>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+     {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            {{ message }}
+        </div>
+    {% endfor %}
+    <div class="panel-heading">
+        <div class="row">
+            <div class="col-md-6"><h3 class="panel-title">EXPENSES INCURRED</h3></div>
+            <div class="col-md-6">
+                <a href="{{ path('expenses_incurred_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">ADD NEW</a>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="filters ">
+            <form class="form-inline" method="GET" action="{{ path('expenses_incurred_list') }}">
+                  <div class="form-group" style="margin-left: 0;">
+                        <div class="input-group date" id="filter-reference">
+                            <label for="filter-reference" class="text-bold">BOOKING REFERENCE</label>
+                            <input type="text" class="form-control" name="reference"
+                                   placeholder="SEARCH BOOKING REFERENCE"
+                                   value="{% if filters.reference is not empty %}{{ filters.reference }}{% endif %}">
+                        </div>
+                  </div>
+                 <div class="form-group">
+                    <button class="btn btn-info" type="submit">SEARCH</button>
+                 </div>
+            </form>
+        </div>
+
+        <div class="table-responsive" style="overflow: hidden">
+            <table class="table table-bordered table-hover toggle-circle" id="expensesTable">
+                <thead>
+                    <tr>
+                        <th>Booking Ref</th>
+                        <th>Transaction Date </th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expensesList.items %}
+                    <tr>
+                        <td>{{ expense.bookingRef }}</td>
+                        <td>{{expense.transactionDate ? expense.transactionDate|date('d M Y' ) : '' }}</td>
+                        <td>{{ expense.description ? expense.description : '' }}</td>
+                        <td>{{ expense.amount ? expense.amount : '' }}</td>
+                        <td >
+                             <div class="my-btn-group">
+                                <div class="my-dropdown">
+                                    <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                                        Action
+                                        <i class="dropdown-caret fa fa-caret-down"></i>
+                                    </button>
+                                    <div class="my-dropdown-content">
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ path('expenses_incurred_edit',{'expensesIncurred': expense.id}) }}">Edit</a></li>
+                                            <li><a href="{{ path('expenses_incurred_delete',{'expensesIncurred': expense.id}) }}">Delete</a></li>
+
+                                        </ul>
+                                    </div>
+                                </div>
+                             </div>
+                        </td>
+
+                    </tr>
+                    {% else %}
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+
+
+{% endblock %}
+{% block javascripts_body %}
+    {{ parent() }}
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Add custom date sorting function
+            jQuery.extend(jQuery.fn.dataTableExt.oSort, {
+                "date-custom-pre": function(a) {
+                    if (a === '') return 0;
+                    return moment(a, 'DD MMM YYYY').unix();
+                },
+                "date-custom-asc": function(a, b) {
+                    return a - b;
+                },
+                "date-custom-desc": function(a, b) {
+                    return b - a;
+                }
+            });
+
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%'
+            });
+
+
+            $('#expensesTable').DataTable({
+                "pageLength": 10,
+                "order": [[1, "desc"]],
+                "searching": false,
+                "dom": "<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'li><'col-sm-12 col-md-7'p>>",
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                "columnDefs": [
+                    {
+                        "targets": [1],
+                        "type": "date-custom"
+                    },
+                    {
+                        "targets": [4],
+                        "orderable": false
+                    }
+                ],
+                "language": {
+                    "lengthMenu": "Show _MENU_ entries",
+                    "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                    "infoEmpty": "Showing 0 to 0 of 0 entries",
+                    "infoFiltered": "(filtered from _MAX_ total entries)",
+                    "zeroRecords": "No matching records found",
+                    "paginate": {
+                        "first": "First",
+                        "last": "Last",
+                        "next": "Next",
+                        "previous": "Previous"
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

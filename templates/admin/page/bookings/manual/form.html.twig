@@ -1,0 +1,423 @@
+{% extends "admin/layout.html.twig" %}
+
+{% form_theme form 'admin/form/fields/file_upload.html.twig' %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 34px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 32px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #999;
+            cursor: pointer;
+            margin-top: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear span {
+            position: absolute;
+            top: 0;
+            right: 10px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+            color: #333;
+        }
+
+        .select2-dropdown {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px;
+        }
+
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: #e8e8e8;
+        }
+
+        /* Date validation error styles */
+        .error-border {
+            border-color: #d9534f !important;
+            box-shadow: 0 0 5px rgba(217, 83, 79, 0.5) !important;
+        }
+
+        .date-error {
+            font-size: 13px;
+            font-weight: normal;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">MANUAL BOOKINNG FORM</h3>
+                </div>
+                <div class="row">
+                    <div class="panel-body col-md-12">
+                        {% if isCarAlreadyAssigned %}
+                            <div class="tab-base">
+                                <!--Nav Tabs-->
+                                <ul class="nav nav-tabs">
+                                    <li class="active"><a data-toggle="tab" href="#tab-info"> Booking Information </a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ path('admin_planning_assign_car', {'reference': booking.reference}) }}">Selected
+                                            Vehicle</a></li>
+                                </ul>
+                                <!--Tabs Content-->
+                                <div class="tab-content">
+                                    <div id="tab-info" class="tab-pane fade active in">
+                                        {% include 'admin/page/bookings/manual/_information-form.html.twig' %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            {% include 'admin/page/bookings/manual/_information-form.html.twig' %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+
+    {# Vue app for date change modal #}
+    <div
+        id="date-change-modal-app"
+        data-form-name="{{ form.vars.name }}"
+        data-booking-reference="{{ booking.reference|default('') }}"
+        data-is-car-assigned="{{ isCarAlreadyAssigned ? 'true' : 'false' }}"
+        data-is-checked-out="{{ (booking.bookingStatus is defined and booking.bookingStatus is not empty and booking.bookingStatus.status in ['checked out', 'checked in']) ? 'true' : 'false' }}"
+        {% if vehicleOccupation is defined and vehicleOccupation is not null and vehicleOccupation.vehicle is not null %}
+        data-vehicle-id="{{ vehicleOccupation.vehicle.id }}"
+        data-vehicle-info="{{ vehicleOccupation.vehicle.number|default('N/A') }} - {{ vehicleOccupation.vehicle.legacyModel|default('N/A') }}"
+        {% endif %}
+    ></div>
+    {{ encore_entry_script_tags('manual-booking-form') }}
+
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+                language: {
+                    noResults: function () {
+                        return "No results found";
+                    },
+                    searching: function () {
+                        return "Searching...";
+                    }
+                }
+            });
+
+            var formName = '{{ form.vars.name }}';
+
+            var pickupDateInputId = '#{{ form.pickupDate.vars.id }}';
+            var returnDateInputId = '#{{ form.returnDate.vars.id }}';
+            var bookingReference = '{{ booking.reference|default('') }}';
+            var isCarAlreadyAssigned = {{ isCarAlreadyAssigned ? 'true' : 'false' }};
+
+            // Store initial date values for comparison
+            var initialPickupDate = $(pickupDateInputId).val();
+            var initialReturnDate = $(returnDateInputId).val();
+
+            {% if booking.bookingStatus is defined and booking.bookingStatus is not empty %}
+            var isCheckedOut = {{ (booking.bookingStatus.status in ['checked out', 'checked in']) ? 'true' : 'false' }};
+            {% else %}
+            var isCheckedOut = false;
+            {% endif %}
+
+            {% if vehicleOccupation is defined and vehicleOccupation is not null and vehicleOccupation.vehicle is not null %}
+            var vehicleId = {{ vehicleOccupation.vehicle.id }};
+            var vehicleInfo = '{{ vehicleOccupation.vehicle.number|default('N/A') }} - {{ vehicleOccupation.vehicle.legacyModel|default('N/A') }}';
+            {% else %}
+            var vehicleId = null;
+            var vehicleInfo = 'N/A';
+            {% endif %}
+
+            // Flags to track modal confirmation
+            window.dateChangeConfirmed = false;
+
+            // Function to determine which scenario applies and show modal if needed
+            function handleDateChange(pickupChanged, returnChanged) {
+                if (!isCarAlreadyAssigned || !vehicleId) {
+                    // No vehicle assigned, no need for modal
+                    return true; // Allow direct save
+                }
+
+                // Block pickup changes if already checked out
+                if (pickupChanged && isCheckedOut) {
+                    alert('Cannot modify pickup date for a booking that has been checked out.');
+                    return false;
+                }
+
+                var currentPickupDate = $(pickupDateInputId).val();
+                var currentReturnDate = $(returnDateInputId).val();
+
+                // Parse dates from HTML5 datetime-local format (YYYY-MM-DDTHH:mm) to MySQL format (YYYY-MM-DD HH:mm:ss)
+                var newStartDate = moment(currentPickupDate).format('YYYY-MM-DD HH:mm:ss');
+                var newEndDate = moment(currentReturnDate).format('YYYY-MM-DD HH:mm:ss');
+
+                var changeType = '';
+                if (pickupChanged && returnChanged) {
+                    changeType = 'both';
+                } else if (pickupChanged) {
+                    changeType = 'pickup';
+                } else if (returnChanged) {
+                    changeType = 'return';
+                }
+
+                if (!changeType) {
+                    return true; // No changes
+                }
+
+                if (typeof window.showDateChangeModal === 'function') {
+                    window.showDateChangeModal({
+                        bookingReference: bookingReference,
+                        vehicleId: vehicleId,
+                        vehicleInfo: vehicleInfo,
+                        newStartDate: newStartDate,
+                        newEndDate: newEndDate,
+                        isCheckedOut: isCheckedOut,
+                        changeType: changeType
+                    });
+                } else {
+                    console.error('showDateChangeModal function not found');
+                }
+
+                return false; // Prevent form submission until modal confirms
+            }
+
+                      // Validate that pickup date is less than or equal to return date
+            function validateDateDifference() {
+                var pickupDate = $(pickupDateInputId).val();
+                var returnDate = $(returnDateInputId).val();
+
+                if (!pickupDate || !returnDate) {
+                    return true; // Skip validation if dates are not set
+                }
+
+                var pickup = moment(pickupDate);
+                var returnD = moment(returnDate);
+
+                // Remove any existing error messages
+                $(pickupDateInputId).closest('.form-group').find('.date-error').remove();
+                $(returnDateInputId).closest('.form-group').find('.date-error').remove();
+                $(pickupDateInputId).removeClass('error-border');
+                $(returnDateInputId).removeClass('error-border');
+
+                // If pickup > return → error
+                if (pickup.isAfter(returnD)) {
+                    var errorMessage = '<span class="date-error text-danger" style="display: block; margin-top: 5px;">Pickup date must be less than or equal to return date</span>';
+
+                    $(returnDateInputId).closest('.form-group').append(errorMessage);
+                    $(pickupDateInputId).addClass('error-border');
+                    $(returnDateInputId).addClass('error-border');
+
+                    return false;
+                }
+
+                return true;
+            }
+
+            // Monitor date changes
+            $(pickupDateInputId + ', ' + returnDateInputId).on('change', function () {
+                var currentPickupDate = $(pickupDateInputId).val();
+                var currentReturnDate = $(returnDateInputId).val();
+                var pickupDateChanged = initialPickupDate !== currentPickupDate;
+                var returnDateChanged = initialReturnDate !== currentReturnDate;
+
+                window.dateChangeConfirmed = false;
+
+                // Validate date difference
+                validateDateDifference();
+            });
+
+            // Form submission validation
+            $('form[name="' + formName + '"]').on('submit', function (e) {
+                // First validate date difference
+                if (!validateDateDifference()) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                var currentPickupDate = $(pickupDateInputId).val();
+                var currentReturnDate = $(returnDateInputId).val();
+                var pickupDateChanged = initialPickupDate !== currentPickupDate;
+                var returnDateChanged = initialReturnDate !== currentReturnDate;
+
+                // Check if dates have changed
+                if (!pickupDateChanged && !returnDateChanged) {
+                    // No date changes, allow submission
+                    return true;
+                }
+
+                // Check if user has already confirmed via modal
+                if (window.dateChangeConfirmed) {
+                    return true;
+                }
+
+                // Handle date change logic
+                var canSubmit = handleDateChange(pickupDateChanged, returnDateChanged);
+                if (!canSubmit) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                return true;
+            });
+
+            var RENTAL_ITEM_TYPE = 'rental';
+
+            function round2(n) {
+                return Math.round(n * 100) / 100;
+            }
+
+            function readPayMode() {
+                return {
+                    pctPos: parseFloat($('#{{ form.billing.paymentModeCardPercent.vars.id }}').val()) || 0,
+                    pctOnline: parseFloat($('#{{ form.billing.paymentModeMobipaidPercent.vars.id }}').val()) || 0,
+                    fx: parseFloat($('#{{ form.billing.paymentModeFxEuro.vars.id }}').val()) || 0,
+                    payNowPct: parseFloat($('#{{ form.billing.paymentModePayNowPercent.vars.id }}').val()) || 0
+                };
+            }
+
+            function applyDerivedAmountsToRow($row) {
+                var pm = readPayMode();
+                var mur = parseFloat($row.find('.billing-amount-cash-mur').val()) || 0;
+                var pos = round2(mur * pm.pctPos / 100);
+                var online = round2(mur * pm.pctOnline / 100);
+                var eur = pm.fx > 0 ? round2(mur / pm.fx) : 0;
+                $row.find('.billing-amount-pos').val(pos.toFixed(2));
+                $row.find('.billing-amount-online').val(online.toFixed(2));
+                $row.find('.billing-amount-cash-eur').val(eur.toFixed(2));
+            }
+
+            function sumColumnForRows($rows, inputClass) {
+                var sum = 0;
+                $rows.each(function() {
+                    sum += parseFloat($(this).find(inputClass).val()) || 0;
+                });
+                return sum;
+            }
+
+            function recalculateBillingRows() {
+                $('.billing-item-row').each(function() {
+                    applyDerivedAmountsToRow($(this));
+                });
+
+                var $allRows = $('.billing-item-row');
+                var $extrasRows = $allRows.filter(function() {
+                    return $(this).data('item-type') !== RENTAL_ITEM_TYPE;
+                });
+
+                var exMur = sumColumnForRows($extrasRows, '.billing-amount-cash-mur');
+                var exEur = sumColumnForRows($extrasRows, '.billing-amount-cash-eur');
+                var exPos = sumColumnForRows($extrasRows, '.billing-amount-pos');
+                var exOn = sumColumnForRows($extrasRows, '.billing-amount-online');
+
+                $('#{{ form.billing.extrasSubTotalCashMurDisplay.vars.id }}').val(exMur.toFixed(2));
+                $('#{{ form.billing.extrasSubTotalCashEurDisplay.vars.id }}').val(exEur.toFixed(2));
+                $('#{{ form.billing.extrasSubTotalPosDisplay.vars.id }}').val(exPos.toFixed(2));
+                $('#{{ form.billing.extrasSubTotalOnlineDisplay.vars.id }}').val(exOn.toFixed(2));
+
+                var gMur = sumColumnForRows($allRows, '.billing-amount-cash-mur');
+                var gEur = sumColumnForRows($allRows, '.billing-amount-cash-eur');
+                var gPos = sumColumnForRows($allRows, '.billing-amount-pos');
+                var gOn = sumColumnForRows($allRows, '.billing-amount-online');
+
+                $('#{{ form.billing.grandTotalCashMurDisplay.vars.id }}').val(gMur.toFixed(2));
+                $('#{{ form.billing.grandTotalCashEurDisplay.vars.id }}').val(gEur.toFixed(2));
+                $('#{{ form.billing.grandTotalPosDisplay.vars.id }}').val(gPos.toFixed(2));
+                $('#{{ form.billing.grandTotalOnlineDisplay.vars.id }}').val(gOn.toFixed(2));
+
+                var pm = readPayMode();
+                var payNowMur = round2(-1 * gMur * pm.payNowPct / 100);
+                var payDeskMur = round2(gMur + payNowMur);
+                var payNowEur = round2(-1 * gEur * pm.payNowPct / 100);
+                var payDeskEur = round2(gEur + payNowEur);
+                var payNowPos = round2(-1 * gPos * pm.payNowPct / 100);
+                var payDeskPos = round2(gPos + payNowPos);
+                var payNowOn = round2(-1 * gOn * pm.payNowPct / 100);
+                var payDeskOn = round2(gOn + payNowOn);
+
+                $('#{{ form.billing.payNowCashMurDisplay.vars.id }}').val(payNowMur.toFixed(2));
+                $('#{{ form.billing.payNowCashEurDisplay.vars.id }}').val(payNowEur.toFixed(2));
+                $('#{{ form.billing.payNowPosDisplay.vars.id }}').val(payNowPos.toFixed(2));
+                $('#{{ form.billing.payNowOnlineDisplay.vars.id }}').val(payNowOn.toFixed(2));
+                $('#{{ form.billing.payAtDeskCashMurDisplay.vars.id }}').val(payDeskMur.toFixed(2));
+                $('#{{ form.billing.payAtDeskCashEurDisplay.vars.id }}').val(payDeskEur.toFixed(2));
+                $('#{{ form.billing.payAtDeskPosDisplay.vars.id }}').val(payDeskPos.toFixed(2));
+                $('#{{ form.billing.payAtDeskOnlineDisplay.vars.id }}').val(payDeskOn.toFixed(2));
+
+                {#$('#{{ form.billing.depositAmount.vars.id }}').val(Math.abs(payNowMur).toFixed(2));#}
+                $('#{{ form.billing.paymentAtDesk.vars.id }}').val(payDeskMur.toFixed(2));
+                $('#{{ form.billing.paymentAtDesk.vars.id }}').attr('max', gMur);
+                {#$('#{{ form.billing.depositAmount.vars.id }}').attr('max', gMur);#}
+
+                var baseMur = round2(payDeskMur - exMur);
+                var rcfaPct = parseFloat($('#{{ form.billing.rcfaFee.vars.id }}').val()) || 0;
+                var digiPct = parseFloat($('#{{ form.billing.digiPlatformPercent.vars.id }}').val()) || 0;
+                var brandPct = parseFloat($('#{{ form.billing.brandFeePercent.vars.id }}').val()) || 0;
+                $('#{{ form.billing.rcfaFeeAmountDisplay.vars.id }}').val(round2(baseMur * rcfaPct / 100).toFixed(2));
+                $('#{{ form.billing.digiPlatformAmountDisplay.vars.id }}').val(round2(baseMur * digiPct / 100).toFixed(2));
+                $('#{{ form.billing.brandFeeAmountDisplay.vars.id }}').val(round2(baseMur * brandPct / 100).toFixed(2));
+            }
+
+            $('.billing-item-row').on('change keyup', 'input', function() {
+                recalculateBillingRows();
+            });
+
+            $('.billing-payment-mode').on('change keyup', 'input', function() {
+                recalculateBillingRows();
+            });
+
+            $('#{{ form.billing.paymentModePayNowPercent.vars.id }}').on('input change keyup', function() {
+                recalculateBillingRows();
+            });
+
+            $(document).on('change keyup', '.billing-disbursement-rcfa-pct, .billing-disbursement-digi-pct, .billing-disbursement-brand-pct', function() {
+                recalculateBillingRows();
+            });
+
+            recalculateBillingRows();
+        });
+    </script>
+{% endblock %}

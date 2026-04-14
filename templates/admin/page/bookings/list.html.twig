@@ -1,0 +1,199 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">ONLINE BOOKING</h3></div>
+                        <div class="col-md-6">
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('admin_bookings_list') }}">
+                            <div class="form-group" style="margin-left: 0;">
+                                <div class="input-group date" id="filter-keyword">
+                                    <label for="filter-keyword" class="text-bold">BOOKING REFERENCE</label>
+                                    <input type="text" class="form-control" name="keyword"
+                                           placeholder="SEARCH BOOKING REFERENCE"
+                                           value="{% if keyword is not empty %}{{ keyword }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-renter" class="text-bold">RENTER</label>
+                                    <select class="form-control" name="filter-renter" id="filter-renter">
+                                        <option value="">SELECT RENTER</option>
+                                        {% for renter in renters %}
+                                            <option value="{{ renter.id }}"
+                                                    {% if renter.id == renterId %}selected{% endif %}>{{ renter.lastName }} {{ renter.firstName }} </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-booked-date">
+                                    <label for="filter-booked-date" class="text-bold">BOOKING DATE</label>
+                                    <input type="text" class="form-control" name="booked-date" placeholder="BOOKED ON"
+                                           value="{% if bookedDate is not empty %}{{ bookedDate }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-pickup-date">
+                                    <label for="filter-pickup-date" class="text-bold">PICKUP DATE</label>
+                                    <input type="text" class="form-control" name="pickup-date" placeholder="PICKUP ON"
+                                           value="{% if pickupDate is not empty %}{{ pickupDate }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-return-date">
+                                    <label for="filter-return-date" class="text-bold">RETURN DATE</label>
+                                    <input type="text" class="form-control" name="return-date" placeholder="RETURN ON"
+                                           value="{% if returnDate is not empty %}{{ returnDate }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row"></div>
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle"
+                           data-page-size="{{ bookings.totalPages }}">
+                        <thead>
+                        <tr>
+                            <th>REFERENCE</th>
+                            <th>RENTER</th>
+                            <th>PICK-UP</th>
+                            <th>RETURN</th>
+                            <th>BOOKED ON</th>
+                            <th>STATUS</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for booking in bookings.items %}
+                            <tr>
+                                <td>{{ booking.bookingReference.code }}</td>
+                                <td>
+                                    {{ booking.renter.title }} {{ booking.renter.lastName }}  {{ booking.renter.firstName }}
+                                </td>
+                                <td>
+                                    {{ booking.bookingPickup.date | date('d M Y H:i') }} <br>
+                                    {{ booking.bookingPickup.location }}
+                                </td>
+                                <td>
+                                    {{ booking.bookingReturn.date | date('d M Y H:i') }} <br>
+                                    {{ booking.bookingReturn.location }}
+                                </td>
+                                <td>{{ booking.bookingDate | date('d M Y') }}</td>
+
+                                {% if booking.isBlock %}
+                                    <td class="text-center"><span class="label label-table label-danger">Blocked</span>
+                                    </td>
+                                {% elseif booking.isCancelled %}
+                                    <td class="text-center"><span
+                                                class="label label-table label-warning">Canceled</span></td>
+                                {% elseif date(booking.bookingReturn.date) < date() %}
+                                    <td class="text-center"><span
+                                                class="label label-table label-success">Completed</span></td>
+                                {% elseif date(booking.bookingPickup.date) < date() %}
+                                    <td class="text-center"><span class="label label-table label-primary">Out</span>
+                                    </td>
+                                {% elseif date(booking.bookingDate) > date('-2days') %}
+                                    <td class="text-center"><span class="label label-table label-info">New</span></td>
+                                {% else %}
+                                    <td class="text-center"><span
+                                                class="label label-table label-default">Upcoming</span></td>
+                                {% endif %}
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary">Action</button>
+                                        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon"
+                                                data-toggle="dropdown" type="button">
+                                            <i class="dropdown-caret fa fa-caret-down"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a href="{{ path('admin_bookings_edit', {'bookingRef': booking.bookingReference.code}) }}">Edit</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ path('admin_bookings_view', {'bookingRef': booking.bookingReference.code}) }}">View</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ path('admin_bookings_send_qr_code', {'bookingRef': booking.bookingReference.code}) }}">Send
+                                                    QR Code</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% if bookings.getTotalPages > 1 %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="7">
+                                    <div class="text-right">
+                                        <ul class="pagination">
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_bookings_list', {'page': bookings.getFirstPage }) }}">«</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_bookings_list', {'page': bookings.getPreviousPage }) }}">‹</a>
+                                            </li>
+                                            {% if bookings.getCurrentPage != bookings.getFirstPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_bookings_list', {'page': bookings.getPreviousPage }) }}">{{ bookings.getPreviousPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page active">
+                                                <a href="{{ path('admin_bookings_list', {'page': bookings.getCurrentPage }) }}">{{ bookings.getCurrentPage }}</a>
+                                            </li>
+                                            {% if bookings.getCurrentPage != bookings.getLastPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_bookings_list', {'page': bookings.getNextPage }) }}">{{ bookings.getNextPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_bookings_list', {'page': bookings.getNextPage }) }}">›</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_bookings_list', {'page': bookings.getLastPage }) }}">»</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

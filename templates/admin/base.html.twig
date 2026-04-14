@@ -1,0 +1,81 @@
+{% extends "base.html.twig" %}
+
+{% block stylesheets %}
+    <!--STYLESHEET-->
+    <!--=================================================-->
+    <!--Roboto Slab Font [ OPTIONAL ] -->
+    <link href="http://fonts.googleapis.com/css?family=Roboto+Slab:400,300,100,700" rel="stylesheet">
+    <link href="http://fonts.googleapis.com/css?family=Roboto:500,400italic,100,700italic,300,700,500italic,400" rel="stylesheet">
+    <!--Bootstrap Stylesheet [ REQUIRED ]-->
+    <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
+    <!--Jasmine Stylesheet [ REQUIRED ]-->
+    <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+    <!--Font Awesome [ OPTIONAL ]-->
+    <link rel="stylesheet" href="{{ asset('assets/plugins/font-awesome/css/font-awesome.min.css') }}">
+    <!--Switchery [ OPTIONAL ]-->
+    <link href="{{ asset('assets/plugins/switchery/switchery.min.css') }}" rel="stylesheet">
+    <!--Bootstrap Select [ OPTIONAL ]-->
+    <link href="{{ asset('assets/plugins/bootstrap-select/bootstrap-select.min.css') }}" rel="stylesheet">
+    <!--Bootstrap Validator [ OPTIONAL ]-->
+    <link href="{{ asset('assets/plugins/bootstrap-validator/bootstrapValidator.min.css') }}" rel="stylesheet">
+    <!--jVector Map [ OPTIONAL ]-->
+    <link href="{{ asset('assets/plugins/jvectormap/jquery-jvectormap.css') }}" rel="stylesheet">
+    <!--Demo [ DEMONSTRATION ]-->
+    <link href="{{ asset('assets/css/demo/jquery-steps.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/plugins/bootstrap-timepicker/bootstrap-timepicker.min.css') }}" rel="stylesheet">
+    <!--Bootstrap Datepicker [ OPTIONAL ]-->
+    <link href="{{ asset('assets/plugins/bootstrap-datepicker/bootstrap-datepicker.css') }}" rel="stylesheet">
+
+    <!--Demo [ DEMONSTRATION ]-->
+    <link href="{{ asset('assets/css/demo/jasmine.css') }}" rel="stylesheet">
+    <!--Page Load Progress Bar [ OPTIONAL ]-->
+    <link href="{{ asset('assets/plugins/pace/pace.min.css') }}" rel="stylesheet">
+    <!-- Overide -->
+    <link href="{{ asset('assets/css/overide.css') }}" rel="stylesheet">
+
+    <!-- Webpack Encore CSS -->
+    {{ encore_entry_link_tags('app') }}
+{% endblock %}
+
+{% block javascripts_header %}
+ <!--SCRIPT-->
+ <!--Page Load Progress Bar [ OPTIONAL ]-->
+ <script src="{{ asset('assets/plugins/pace/pace.min.js') }}"></script>
+{% endblock %}
+
+{% block javascripts_body %}
+    <!--JAVASCRIPT-->
+    <!--=================================================-->
+    <!--jQuery [ REQUIRED ]-->
+    <script src="{{ asset('assets/js/jquery-2.1.1.min.js') }}"></script>
+    <!--BootstrapJS [ RECOMMENDED ]-->
+    <script src="{{ asset('assets/js/bootstrap.min.js') }}"></script>
+    <!--Fast Click [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/fast-click/fastclick.min.js') }}"></script>
+    <!--Jasmine Admin [ RECOMMENDED ]-->
+    <script src="{{ asset('assets/js/scripts.js') }}"></script>
+    <!--Switchery [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/switchery/switchery.min.js') }}"></script>
+    <!--Jquery Steps [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/parsley/parsley.min.js') }}"></script>
+    <!--Jquery Steps [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/jquery-steps/jquery-steps.min.js') }}"></script>
+    <!--Bootstrap Select [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/bootstrap-select/bootstrap-select.min.js') }}"></script>
+    <!--Bootstrap Wizard [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js') }}"></script>
+    <!--Masked Input [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/masked-input/bootstrap-inputmask.min.js') }}"></script>
+    <!--Bootstrap Validator [ OPTIONAL ]-->
+    <script src="{{ asset('assets/plugins/bootstrap-validator/bootstrapValidator.min.js') }}"></script>
+    <!--Form Wizard [ SAMPLE ]-->
+    <script src="{{ asset('assets/js/demo/index.js') }}"></script>
+    <!--Form Wizard [ SAMPLE ]-->
+    <script src="{{ asset('assets/js/demo/form-wizard.js') }}"></script>
+    <script src="{{ asset('assets/plugins/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('assets/js/demo/form-switchery.js') }}"></script>
+    <script src="{{ asset('assets/js/overide.js') }}"></script>
+
+    <!-- Webpack Encore JS (includes Stimulus) -->
+    {{ encore_entry_script_tags('app') }}
+{% endblock %}

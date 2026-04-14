@@ -1,0 +1,16 @@
+<div id="demo-acc-faq" class="panel-group accordion">
+    {% for term in terms %}
+        <div class="panel">
+            <div class="text-semibold pad-hor">
+                <a href="#demo-acc-faq1" data-toggle="collapse" data-parent="#demo-acc-faq">
+                    <h4> <i class="fa fa-bullhorn"></i> {{ term.title }}</h4>
+                </a>
+            </div>
+            <div id="demo-acc-faq1" class="collapse in">
+                <div class="pad-all">
+                    {{ term.description | raw }}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>

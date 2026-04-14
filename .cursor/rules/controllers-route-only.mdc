@@ -1,0 +1,13 @@
+---
+description: Controllers Symfony limités aux handlers de routes
+alwaysApply: true
+---
+
+# Controllers: uniquement des handlers de requêtes
+
+**Règle stricte pour ce dépôt**
+
+- Dans `src/Controller/`, ne garder que des méthodes qui traitent directement une requête Symfony et sont exposées via `@Route` (ou équivalent attribut de route).
+- Ne pas ajouter de logique métier, de mapping, d’orchestration complexe, ni de méthodes utilitaires privées dans les controllers.
+- Extraire toute logique non-HTTP dans des services dédiés (`src/Service/...`) et les injecter dans le controller.
+- Les controllers doivent rester fins: validation d’accès, lecture de la requête, appel au service, puis réponse/redirect/render.

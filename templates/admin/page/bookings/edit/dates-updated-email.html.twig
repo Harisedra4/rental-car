@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Booking Dates Updated</title>
+</head>
+<body style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #000;">Dear {{ customerName }},</h2>
+
+    <p>
+        The dates of your booking
+        <strong>#{{ reference }}</strong> have been updated.
+    </p>
+
+    <p>
+        <strong>Previous dates:</strong><br>
+        Pickup: {{ oldPickupDate|date('d M Y H:i') }}<br>
+        Return: {{ oldReturnDate|date('d M Y H:i') }}
+    </p>
+
+    <p>
+        <strong>New dates:</strong><br>
+        Pickup: {{ newPickupDate|date('d M Y H:i') }}<br>
+        Return: {{ newReturnDate|date('d M Y H:i') }}
+    </p>
+
+    <p>
+        If this change is not expected or if you have any questions,
+        please contact our team as soon as possible.
+    </p>
+
+    <p>Best regards,<br>Car Rental Mauritius</p>
+</div>
+</body>
+</html>
+
+

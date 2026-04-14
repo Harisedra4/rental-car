@@ -1,0 +1,141 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">VEHICLE INVENTORY</h3></div>
+                        <div class="col-md-6">
+                            <a href="{{ path('admin_vehicle_blocking_period_new') }}"
+                               class="pull-right btn btn-info btn-lg btn-create-new">ADD BLOCKING PERIOD</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('admin_vehicle_inventory_index') }}">
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-reference">
+                                    <label for="filter-number" class="text-bold">VEHICLE NUMBER</label>
+                                    <input type="text" class="form-control" name="number" id="filter-number"
+                                           placeholder="Search number" value="{{ filters.number|default('') }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-reference">
+                                    <label for="filter-status" class="text-bold">STATUS</label>
+                                    <select class="form-control" name="status" id="filter-status">
+                                        <option value="">All</option>
+                                        <option value="Assigned"
+                                                {% if filters.status == 'Assigned' %}selected{% endif %}>
+                                            Assigned
+                                        </option>
+                                        <option value="Free" {% if filters.status == 'Free' %}selected{% endif %}>Free
+                                        </option>
+                                        <option value="Partly Free"
+                                                {% if filters.status == 'Partly Free' %}selected{% endif %}>Partly Free
+                                        </option>
+                                        <option value="Blocked" {% if filters.status == 'Blocked' %}selected{% endif %}>
+                                            Blocked
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-reference">
+                                    <label for="filter-date" class="text-bold">DATE</label>
+                                    <input type="date" class="form-control" name="date" id="filter-date"
+                                           value="{{ filters.date|default('') }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>VEHICLE</th>
+                            <th class="text-center">STATUS</th>
+                            <th class="text-center">LAST RETURN</th>
+                            <th class="text-center">FROM</th>
+                            <th class="text-center">TO</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in pagination.items %}
+                            <tr>
+                                <td>{{ item.vehicle }}</td>
+                                <td class="text-center">
+                                    {% set badge_class = {
+                                        'Assigned': 'warning',
+                                        'Blocked': 'danger',
+                                        'Partly Free': 'info',
+                                        'Free': 'success'
+                                    }[item.status]|default('default') %}
+                                    <span class="label label-table label-{{ badge_class }}"
+                                          title="{{ item.status }} period">
+                                        {{ item.status }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    {% if item.last_return_date %}
+                                        <span class="text-muted">{{ item.last_return_date|date('d/m/Y H:i') }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {{ item.date_from ? item.date_from|date('d/m/Y H:i') : '-' }}
+                                </td>
+                                <td class="text-center">
+                                    {{ item.date_to ? item.date_to|date('d/m/Y H:i') : '-' }}
+                                </td>
+                                <td class="text-center">
+                                    {% if item.status == 'Blocked' %}
+                                        <div class="btn-group">
+                                            <button class="btn btn-primary">Action</button>
+                                            <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon"
+                                                    data-toggle="dropdown" type="button">
+                                                <i class="dropdown-caret fa fa-caret-down"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a href="{{ path('admin_vehicle_blocking_period_edit', {item: item.id}) }}">Edit</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ path('admin_vehicle_blocking_period_delete', {item: item.id}) }}"
+                                                       onclick="return confirm('Are you sure you want to delete this blocking period?');">
+                                                        Delete
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">No vehicles found.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% include 'components/list/_pagination.html.twig' with {pagination: pagination} %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

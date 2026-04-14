@@ -1,0 +1,37 @@
+{% if pagination.totalPages > 1 %}
+    <tfoot>
+    <tr>
+        <td colspan="7">
+            <div class="text-right">
+                <ul class="pagination">
+                    <li class="footable-page-arrow">
+                        <a href="{{ path(pagination.listPath, {'page': pagination.getFirstPage }) }}">«</a>
+                    </li>
+                    <li class="footable-page-arrow">
+                        <a href="{{ path(pagination.listPath, {'page': pagination.getPreviousPage }) }}">‹</a>
+                    </li>
+                    {% if pagination.getCurrentPage != pagination.getFirstPage %}
+                        <li class="footable-page">
+                            <a href="{{ path(pagination.listPath, {'page': pagination.getPreviousPage }) }}">{{ pagination.getPreviousPage }}</a>
+                        </li>
+                    {% endif %}
+                    <li class="footable-page active">
+                        <a href="{{ path(pagination.listPath, {'page': pagination.getCurrentPage }) }}">{{ pagination.getCurrentPage }}</a>
+                    </li>
+                    {% if pagination.getCurrentPage != pagination.getLastPage %}
+                        <li class="footable-page">
+                            <a href="{{ path(pagination.listPath, {'page': pagination.getNextPage }) }}">{{ pagination.getNextPage }}</a>
+                        </li>
+                    {% endif %}
+                    <li class="footable-page-arrow">
+                        <a href="{{ path(pagination.listPath, {'page': pagination.getNextPage }) }}">›</a>
+                    </li>
+                    <li class="footable-page-arrow">
+                        <a href="{{ path(pagination.listPath, {'page': pagination.getLastPage }) }}">»</a>
+                    </li>
+                </ul>
+            </div>
+        </td>
+    </tr>
+    </tfoot>
+{% endif %}

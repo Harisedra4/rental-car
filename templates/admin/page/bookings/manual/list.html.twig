@@ -1,0 +1,137 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">OFFLINE BOOKING</h3></div>
+                        <div class="col-md-6">
+                            <div class="pull-right">
+                                <a href="{{ path('admin_manual_booking_import') }}"
+                                   class="btn btn-success btn-lg" style="margin-right: 10px;">
+                                    <i class="fa fa-upload"></i> IMPORT CSV
+                                </a>
+                                <a href="{{ path('admin_manual_booking_new') }}"
+                                   class="btn btn-info btn-lg btn-create-new">
+                                    ADD NEW
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('admin_manual_booking_list') }}">
+                            <div class="form-group" style="margin-left: 0;">
+                                <div class="input-group date" id="filter-reference">
+                                    <label for="filter-reference" class="text-bold">BOOKING REFERENCE</label>
+                                    <input type="text" class="form-control" name="reference"
+                                           placeholder="SEARCH BOOKING REFERENCE"
+                                           value="{% if filters.reference is not empty %}{{ filters.reference }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-renter" class="text-bold">RENTER</label>
+                                    <select class="form-control" name="filter-renter" id="filter-renter">
+                                        <option value="">SELECT RENTER</option>
+                                        {% for renter in renters %}
+                                            <option value="{{ renter.id }}"
+                                                {% if renter.id == filters.renterId %}selected{% endif %}>{{ renter.surname }} {{ renter.otherName }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-booked-date">
+                                    <label for="filter-booked-date" class="text-bold">BOOKING DATE</label>
+                                    <input type="text" class="form-control" name="booked-date" placeholder="BOOKED ON"
+                                           value="{% if filters.bookedDate is not empty %}{{ filters.bookedDate }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-pickup-date">
+                                    <label for="filter-pickup-date" class="text-bold">PICKUP DATE</label>
+                                    <input type="text" class="form-control" name="pickup-date" placeholder="PICKUP ON"
+                                           value="{% if filters.pickupDate is not empty %}{{ filters.pickupDate }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-return-date">
+                                    <label for="filter-return-date" class="text-bold">RETURN DATE</label>
+                                    <input type="text" class="form-control" name="return-date" placeholder="RETURN ON"
+                                           value="{% if filters.returnDate is not empty %}{{ filters.returnDate }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row"></div>
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle"
+                           data-page-size="{{ pagination.totalPages }}">
+                        <thead>
+                        <tr>
+                            <th>REFERENCE</th>
+                            <th>RENTER</th>
+                            <th>VEH TYPE</th>
+                            <th>PICK-UP</th>
+                            <th>RETURN</th>
+                            <th>BOOKED ON</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in pagination.items %}
+                            <tr>
+                                <td>{{ item.reference }}</td>
+                                <td>
+                                    {% if item.renter %}
+                                    {{ item.renter.email }} ({{ item.renter.surname }} {{ item.renter.otherName }})
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.legacyCar ? item.legacyCar : '' }}</td>
+                                <td>
+                                    {{ item.pickupDate ? item.pickupDate| date('d M Y H:i') : '' }} <br>
+                                    {{ item.pickupLocation }}
+                                </td>
+                                <td>
+                                    {{ item.returnDate ? item.returnDate| date('d M Y H:i') : '' }} <br>
+                                    {{ item.returnLocation }}
+                                </td>
+                                <td>{{ item.bookedDate ? item.bookedDate| date('d M Y') : '' }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% include 'components/list/_pagination.html.twig' with {pagination: pagination} %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

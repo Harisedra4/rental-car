@@ -1,0 +1,44 @@
+{% extends "renter/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">My Transactions</h3></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    <div class="row"></div>
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>DATE/TIME</th>
+                            <th>MERCHANT</th>
+                            <th class="text-center">AMOUNT BEFORE DISCOUNT</th>
+                            <th class="text-center">DISCOUNT(%)</th>
+                            <th class="text-center">DISCOUNT AMOUNT</th>
+                            <th class="text-center">NET PAYABLE</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.createdAt|date('Y-m-d H:i:s') }}</td>
+                                <td>{{ transaction.vendor.name }}</td>
+                                <td class="text-center">MUR {{ transaction.amount }}</td>
+                                <td class="text-center">{{ transaction.vendor.discountPercentage }}%</td>
+                                <td class="text-center">MUR {{ transaction.discountAmount }}</td>
+                                <td class="text-center">MUR {{ transaction.netPayableAmount }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

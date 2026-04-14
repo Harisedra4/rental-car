@@ -1,0 +1,41 @@
+{% extends "vendor/base.html.twig" %}
+
+{% block body_class %}login-form{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <!-- Overide -->
+    <link href="{{ asset('assets/css/overide.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+    <div class="lock-wrapper">
+        <div class="panel lock-box">
+            <h4>MERCHANT LOGIN</h4>
+            <div class="row">
+                <form method="post" class="form-inline">
+                    <div class="form-group col-md-12 col-sm-12 col-xs-12">
+                        {% if error %}
+                            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                        {% endif %}
+
+                        {% if app.user %}
+                            <div class="mb-3">
+                                You are logged in as {{ app.user.username }}, <a href="">Logout</a>
+                            </div>
+                        {% endif %}
+
+                        <div class="text-left">
+                            <label for="vendorCode">Merchant Code </label>
+                            <input id="vendorCode" type="text" value="{{ last_username }}" name="vendor_code" placeholder="Enter vendor code" class="form-control" required autofocus/>
+                        </div>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                        <button type="submit" class="btn btn-block btn-lg btn-info">
+                            LOGIN
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

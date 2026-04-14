@@ -1,0 +1,127 @@
+<div id="tab-car" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-3">
+            {% if booking.legacyCar %}
+                <img src="https://www.rentalcars-mauritius.com/wp-content/uploads/CarRentalGallery/{{ booking.legacyCar.itemImage1 }}" alt="" class="img-thumbnail">
+            {% else %}
+                <img src="https://www.rentalcars-mauritius.com/wp-content/uploads/CarRentalGallery/thumb_1.jpg" alt="" class="img-thumbnail">
+            {% endif %}
+        </div>
+        <div class="col-md-5">
+            <div class="panel">
+                <h4>CAR DETAILS</h4>
+                {% if booking.legacyCar %}
+                <div class="panel-body">
+                    <h3>
+                        <strong>{{ booking.legacyCar.make }} {{ booking.legacyCar.modelName }}</strong>
+                    </h3>
+
+{#                    TODO: registration number#}
+{#                    {% if booking is not empty %}#}
+{#                        <p>#}
+{#                            <strong>Registration Number :</strong> {{ booking.registrationNumber }}#}
+{#                        </p>#}
+{#                    {% endif %}#}
+                    <p>
+                        <strong>Gearbox :</strong> {{ booking.legacyCar.transmissionType.transmissionTypeTitle }}
+                    </p>
+
+                    <p>
+                        <strong>Class :</strong> {{ booking.legacyCar.bodyType.bodyTypeTitle }}
+                    </p>
+
+                    <p>
+                        <strong>Fuel :</strong> {{ booking.legacyCar.fuelType ? booking.legacyCar.fuelType.fuelTypeTitle : '' }}
+                    </p>
+
+                    <p>
+                        <strong>Engine :</strong> {{ booking.legacyCar.engineCapacity }}
+                    </p>
+
+                    <p>
+                        <strong>Mileage :</strong> {{ booking.legacyCar.mileage }}
+                    </p>
+                </div>
+                {% else %}
+                <div class="panel-body">
+                    <h3>
+                        <strong>No car information</strong>
+                    </h3>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="panel">
+                <h4>CHECK OUT / PICK-UP</h4>
+                <div class="panel-body">
+{#                    TODO: Implement pickup and return equipment#}
+{#                    {% if booking.pickup is not empty %}#}
+{#                        <p><strong>Odometer : </strong> {{ booking.pickup.odometer }} <em>km</em></p>#}
+
+{#                        <div class="alert alert-info">#}
+{#                            <strong><em>{{ booking.pickup.comment }}</em></strong>#}
+{#                        </div>#}
+
+{#                        <ul class="list-group">#}
+{#                            {% for equipment in booking.pickup.equipment.asArray %}#}
+{#                                <li class="list-group-item">#}
+{#                                    {% if equipment.value %}#}
+{#                                        <span class="badge btn-success">#}
+{#                                            <span class="glyphicon glyphicon-ok"></span>#}
+{#                                        </span> {{ equipment.title }}#}
+{#                                    {% else %}#}
+{#                                        <span class="badge btn-danger">#}
+{#                                            <span class="glyphicon glyphicon-remove"></span>#}
+{#                                        </span> {{ equipment.title }}#}
+{#                                    {% endif %}#}
+{#                                </li>#}
+{#                            {% endfor %}#}
+{#                        </ul>#}
+{#                    {% else %}#}
+                        <p><em>No Pick-up information available</em></p>
+{#                    {% endif %}#}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h4>CHECK-IN / RETURN</h4>
+                </div>
+                <div class="panel-body">
+{#                    TODO: Implement pickup and return equipment#}
+{#                    {% if booking is not empty and  booking.returns is not empty %}#}
+{#                        <p><strong>Odometer : </strong> {{ booking.returns.odometer }} <em>km</em></p>#}
+
+{#                        <div class="alert alert-info">#}
+{#                            <strong><em>{{ booking.returns.comment }}</em></strong>#}
+{#                        </div>#}
+
+{#                        <ul class="list-group">#}
+{#                            {% for equipment in booking.returns.equipment.asArray %}#}
+{#                                <li class="list-group-item">#}
+{#                                    {% if equipment.value %}#}
+{#                                        <span class="badge btn-success">#}
+{#                                            <span class="glyphicon glyphicon-ok"></span>#}
+{#                                        </span> {{ equipment.title }}#}
+{#                                    {% else %}#}
+{#                                        <span class="badge btn-danger">#}
+{#                                            <span class="glyphicon glyphicon-remove"></span>#}
+{#                                        </span> {{ equipment.title }}#}
+{#                                    {% endif %}#}
+{#                                </li>#}
+{#                            {% endfor %}#}
+{#                        </ul>#}
+{#                    {% else %}#}
+                        <p><em>No Return information available</em></p>
+{#                    {% endif %}#}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,130 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">OTHER SALES</h3></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="filters">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form class="form-inline" method="GET" action="{{ path('admin_transaction_list') }}">
+                                    <div class="form-group">
+                                        <div class="input-group date" id="filter-date-from">
+                                            <label for="filter-date-from" class="text-bold">DATE FROM</label>
+                                            <input type="text" class="form-control" id="filter-date-from" name="filter-date-from" placeholder="DATE FROM" value="{% if criteria.dateFrom is not empty %}{{ criteria.dateFrom }}{% endif %}">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="input-group date" id="filter-date-to">
+                                            <label for="filter-date-to" class="text-bold">DATE TO</label>
+                                            <input type="text" class="form-control" id="filter-date-to" name="filter-date-to" placeholder="DATE TO" value="{% if criteria.dateTo  is not empty %}{{ criteria.dateTo }}{% endif %}">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <div class="input-group date">
+                                            <label for="filter-vendor" class="text-bold">MERCHANT</label>
+                                            <select class="form-control" name="filter-vendor" id="filter-vendor">
+                                                <option value="">SELECT MERCHANT</option>
+                                                {% for vendor in vendors %}
+                                                    <option value="{{ vendor.id }}" {% if vendor.id == criteria.vendor %}selected{% endif %}>{{ vendor.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <input class="btn btn-info" type="submit" name="action" value="Search" style="margin-top: 20px;"/>
+                                    </div>
+                                    <div class="form-group">
+                                        <a href="{{ path('admin_transaction_list') }}" class="btn btn-primary">Reset</a>
+                                    </div>
+                                    <div class="form-group">
+                                        <input class="btn btn-success" type="submit" name="action" value="Download" style="margin-top: 20px;"/>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row"></div>
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th>DATE/TIME</th>
+                            <th>MERCHANT</th>
+                            <th>CUSTOMER</th>
+                            <th class="text-center">AMOUNT BEFORE DISCOUNT</th>
+                            <th class="text-center">DISCOUNT(%)</th>
+                            <th class="text-center">DISCOUNT AMOUNT</th>
+                            <th class="text-center">NET PAYABLE</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for transaction in transactions.items %}
+                            <tr>
+                                <td>{{ transaction.createdAt|date('Y-m-d H:i:s') }}</td>
+                                <td><a href="{{ url('admin_vendor_view', {'vendor': transaction.vendor.id}) }}" class="text-warning text-bold">{{ transaction.vendor.name }} - {{ transaction.vendor.code }}</a></td>
+                                <td>{{ transaction.customerFirstname }} {{ transaction.customerLastname }} - {{ transaction.customerEmail }}</td>
+                                <td class="text-center">MUR {{ transaction.amount }}</td>
+                                <td class="text-center">{{ transaction.vendor.discountPercentage }}%</td>
+                                <td class="text-center">MUR {{ transaction.discountAmount }}</td>
+                                <td class="text-center">MUR {{ transaction.netPayableAmount }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        {% if transactions.getTotalPages > 1 %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="7">
+                                    <div class="text-right">
+                                        <ul class="pagination">
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_transaction_list', {'page': transactions.getFirstPage }) }}">«</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_transaction_list', {'page': transactions.getPreviousPage }) }}">‹</a>
+                                            </li>
+                                            {% if transactions.getCurrentPage != transactions.getFirstPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_transaction_list', {'page': transactions.getPreviousPage }) }}">{{ transactions.getPreviousPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page active">
+                                                <a href="{{ path('admin_transaction_list', {'page': transactions.getCurrentPage }) }}">{{ transactions.getCurrentPage }}</a>
+                                            </li>
+                                            {% if transactions.getCurrentPage != transactions.getLastPage %}
+                                                <li class="footable-page">
+                                                    <a href="{{ path('admin_transaction_list', {'page': transactions.getNextPage }) }}">{{ transactions.getNextPage }}</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_transaction_list', {'page': transactions.getNextPage }) }}">›</a>
+                                            </li>
+                                            <li class="footable-page-arrow">
+                                                <a href="{{ path('admin_transaction_list', {'page': transactions.getLastPage }) }}">»</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

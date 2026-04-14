@@ -1,0 +1,468 @@
+{% extends "renter/layout.html.twig" %}
+
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <section class="panel">
+                <div class="panel-heading">
+                    <h2 class="panel-title">ONLINE CHECK IN</h2>
+                </div>
+                <div class="panel-body">
+                    {{ form_start(form, {'attr': {'class': 'form-horizontal form-bordered', 'id': 'online-checkin-form'}}) }}
+
+                        <div class="wizard-title"> Booking Summary </div>
+                        <div class="wizard-container">
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <h3>SUMMARY OF YOUR BOOKING</h3>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <img src="https://www.rentalcars-mauritius.com/wp-content/uploads/CarRentalGallery/{{ booking.vehType.itemImage1 }}" alt="" class="img-thumbnail">
+                                </div>
+                                <div class="col-md-5">
+                                    <table class="table car-details">
+                                        <tbody>
+                                        <tr>
+                                            <td><strong>Booking Reference :</strong></td>
+                                            <td>{{ booking.reference }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Car :</strong></td>
+                                            <td>{{ booking.vehType }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Car Details :</strong></td>
+                                            <td>
+                                                <ul>
+                                                    <li>Gearbox : {{ booking.vehType.transmissionType.transmissionTypeTitle }}</li>
+                                                    <li>Class : {{ booking.vehType.bodyType.bodyTypeTitle }}</li>
+                                                    <li>Fuel : {{ booking.vehType.fuelType ? booking.vehType.fuelType.fuelTypeTitle : '' }}</li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Extra :</strong></td>
+                                            <td>
+                                                <ul>
+                                                    {% for extra in booking.extra %}
+                                                        <li>{{ extra.quantity }} {{ extra.name }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4 class="text-thin "><strong>PICK UP</strong></h4>
+                                    <table class="table table-bordered">
+                                        <tbody>
+                                        <tr>
+                                            <td class="text-bold">Date:</td>
+                                            <td>{{ booking.pickupDate | date('d M Y') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">Time:</td>
+                                            <td>{{ booking.pickupDate | date('H : i') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">Location:</td>
+                                            <td>{{ booking.pickupInfo.location }}</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4 class="text-thin"><strong>RETURN</strong></h4>
+                                    <table class="table table-bordered">
+                                        <tbody>
+                                        <tr>
+                                            <td class="text-bold">Date:</td>
+                                            <td>{{ booking.returnDate | date('d M Y') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">Time:</td>
+                                            <td>{{ booking.returnDate | date('H : i') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">Location:</td>
+                                            <td>{{ booking.returnInfo.location }}</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wizard-title"> Renter information </div>
+                        <div class="wizard-container">
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <h3>GENERAL INFORMATION ABOUT RENTER</h3>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>First Name: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_first_name, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Last Name: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_last_name, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label>Address: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_address, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>City: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_city, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Country: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_country, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>Phone: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_phone, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Email: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.renter_email, {'attr': {'class': 'form-control', 'disabled':'disabled'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wizard-title"> Driver Information </div>
+                        <div class="wizard-container">
+                            <div class="form-group">
+                                <div class="col-md-8">
+                                    <h3>GENERAL INFORMATION ABOUT DRIVER</h3>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-8">
+                                    <h4>DRIVER 1</h4>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="pull-right">
+                                            <span><strong>Pre-fill form with renter's details </strong> </span><input id="online-checkin-copy-renter" name="online-checkin-copy-renter" type="checkbox">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>First Name: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.driver_1_first_name, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Last Name: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.driver_1_last_name, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label>Permanent Address: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.driver_1_permanent_address, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>City: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.driver_1_city, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Country: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.driver_1_country, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>Phone: <span class="text-danger">*</span> </label>
+                                        {{ form_widget(form.driver_1_phone, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': '', 'data-parsley-minlength': '7'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h5>For Mauritian Citizens Only</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>NIC Number: <span class="text-danger"></span> </label>
+                                        {{ form_widget(form.driver_1_nic, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-minlength': '7'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Driving License: <span class="text-danger"></span> </label>
+                                        {{ form_widget(form.driver_1_driving_license, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-minlength': '7'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h5>For Foreigners Only</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label>Local Address:<span class="text-danger"></span> </label>
+                                        {{ form_widget(form.driver_1_local_address, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>Passport Number: <span class="text-danger"></span> </label>
+                                        {{ form_widget(form.driver_1_passport, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row">
+                                            <div class="col-sm-8">
+                                                <label>Passport Expiry Month: <span class="text-danger"></span> </label>
+                                                {{ form_widget(form.driver_1_passport_expiry_month, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver'}}) }}
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label>Passport Expiry Year: <span class="text-danger"></span> </label>
+                                                {{ form_widget(form.driver_1_passport_expiry_year, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-min' : '2020', 'data-parsley-max' : '2050'}}) }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>Upload a copy of Driving License :</label>
+                                        {{ form_widget(form.driver_1_attachments_liscense, {'attr': {'class': 'form-control'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Upload a copy of Passport :</label>
+                                        {{ form_widget(form.driver_1_attachments_passport, {'attr': {'class': 'form-control'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="row">
+                                            {% for attachment in attachments.driver1 %}
+                                                <div class="col-sm-2">
+                                                    <a href="{{ attachment.path }}" target="_blank">
+                                                        <img src="{{ attachment.path }}" alt="{{ attachment.name }}" class="img-thumbnail">
+                                                    </a>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if booking.hasExtraDriver %}
+                                <div class="form-group">
+                                    <div class="col-md-8">
+                                        <h4>DRIVER 2</h4>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>First Name: <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.driver_2_first_name, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Last Name: <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.driver_2_last_name, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <label>Permanent Address: <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.driver_2_permanent_address, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>City: <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.driver_2_city, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Country: <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.driver_2_country, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': ''}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>Phone: <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.driver_2_phone, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-required': '', 'data-parsley-minlength': '7'}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h5>For Mauritian Citizens Only</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>NIC Number: <span class="text-danger"></span> </label>
+                                            {{ form_widget(form.driver_2_nic, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-minlength': '7'}}) }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Driving License: <span class="text-danger"></span> </label>
+                                            {{ form_widget(form.driver_2_driving_license, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-minlength': '7'}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h5>For Foreigners Only</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <label>Local Address:<span class="text-danger"></span> </label>
+                                            {{ form_widget(form.driver_2_local_address, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver'}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>Passport Number: <span class="text-danger"></span> </label>
+                                            {{ form_widget(form.driver_2_passport, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver'}}) }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row">
+                                                <div class="col-sm-8">
+                                                    <label>Passport Expiry Month: <span class="text-danger"></span> </label>
+                                                    {{ form_widget(form.driver_2_passport_expiry_month, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver'}}) }}
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <label>Passport Expiry Year: <span class="text-danger"></span> </label>
+                                                    {{ form_widget(form.driver_2_passport_expiry_year, {'attr': {'class': 'form-control', 'data-parsley-group': 'driver', 'data-parsley-min' : '2020', 'data-parsley-max' : '2050'}}) }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>Upload a copy of Driving License :</label>
+                                            {{ form_widget(form.driver_2_attachments_liscense, {'attr': {'class': 'form-control'}}) }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Upload a copy of assport :</label>
+                                            {{ form_widget(form.driver_2_attachments_passport, {'attr': {'class': 'form-control'}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="row">
+                                                {% for attachment in attachments.driver2 %}
+                                                    <div class="col-sm-2">
+                                                        <a href="{{ attachment.path }}" target="_blank">
+                                                            <img src="{{ attachment.path }}" alt="{{ attachment.name }}" class="img-thumbnail">
+                                                        </a>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="wizard-title"> Confirmation </div>
+                        <div class="wizard-container">
+                            <div class="form-group">
+                                <div class="col-md-8">
+                                    <h3>TERMS AND CONDITIONS</h3>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-12 terms_conditions">
+                                   {{ include('renter/page/dashboard/includes/terms_conditions.html.twig', {'terms' : terms}) }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <div class="jumbotron">
+                                        <label class="text-bold">
+                                            <input type="checkbox" name="renter_terms_conditions_checklist" data-parsley-group="terms_conditions" data-parsley-required > I have read the terms and conditions specified above and agree hereto.
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

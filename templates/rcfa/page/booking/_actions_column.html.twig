@@ -1,0 +1,71 @@
+{# Actions for RCFA bookings #}
+<div class="my-btn-group">
+    <div class="my-dropdown">
+        <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+            Action
+            <i class="dropdown-caret fa fa-caret-down"></i>
+        </button>
+        <div class="my-dropdown-content">
+            <ul class="dropdown-menu">
+                <li><a href="{{ item.viewUrl }}">View</a></li>
+
+                {% if item.jobAssignment %}
+                <li>
+                    <a href="#" class="unassign-rep-btn"
+                       data-path="{{ path('job_assignment_unassign', {'jobAssignmment': item.jobAssignment.id}) }}">
+                        Unassign Rep
+                    </a>
+                </li>
+                <li class="divider"></li>
+                <li>
+                    <a href="{{ path('job_assignment_send_notification', {
+                        'reference': item.reference,
+                        'actionType': item.actionType,
+                        'channel': 'whatsapp'
+                    }) }}">
+                        WhatsApp to Rep
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('job_assignment_send_notification', {
+                        'reference': item.reference,
+                        'actionType': item.actionType,
+                        'channel': 'email'
+                    }) }}">
+                        Email to Rep
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+.my-btn-group {
+    position: relative;
+    display: inline-block;
+}
+
+.my-dropdown {
+    position: relative;
+}
+
+.my-dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    z-index: 1000;
+}
+
+.my-dropdown:hover .my-dropdown-content {
+    display: block;
+}
+
+.my-dropdown-content .dropdown-menu {
+    display: block;
+    position: static;
+    float: none;
+    min-width: 180px;
+}
+</style>

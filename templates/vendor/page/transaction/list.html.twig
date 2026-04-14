@@ -1,0 +1,49 @@
+{% extends "vendor/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-8" style="text-align: left"><h3 class="panel-title" style="margin-bottom: 20px;">My Transactions</h3></div>
+                        <div class="col-md-4" style="text-align: right"> <a href="{{ path('vendor_transactions_download') }}" class="btn btn-primary" style="margin-top:20px;">Download</a></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    <div class="row"></div>
+
+                    <table class="table table-bordered table-hover toggle-circle">
+                        <thead>
+                        <tr>
+                            <th class="text-center">DATE/TIME</th>
+                            <th class="text-center">CUSTOMER</th>
+                            <th class="text-center">CUSTOMER EMAIL</th>
+                            <th class="text-center">INVOICE NUMBER</th>
+                            <th class="text-center">AMOUNT BEFORE DISCOUNT</th>
+                            <th class="text-center">DISCOUNT(%)</th>
+                            <th class="text-center">DISCOUNT AMOUNT</th>
+                            <th class="text-center">NET PAYABLE</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.createdAt|date('Y-m-d H:i:s') }}</td>
+                                <td>{{ transaction.customerFirstname }} {{ transaction.customerLastname }}</td>
+                                <td>{{ transaction.customerEmail }}</td>
+                                <td>{{ transaction.invoiceNumber }}</td>
+                                <td class="text-center">MUR {{ transaction.amount }}</td>
+                                <td class="text-center">{{ transaction.vendor.discountPercentage }}%</td>
+                                <td class="text-center">MUR {{ transaction.discountAmount }}</td>
+                                <td class="text-center">MUR {{ transaction.netPayableAmount }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

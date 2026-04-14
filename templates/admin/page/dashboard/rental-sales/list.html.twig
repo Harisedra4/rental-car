@@ -1,0 +1,334 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css"/>
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 34px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 32px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #999;
+            cursor: pointer;
+            margin-top: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear span {
+            position: absolute;
+            top: 0;
+            right: 10px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+            color: #333;
+        }
+
+        .select2-dropdown {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px;
+        }
+
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: #e8e8e8;
+        }
+
+        .daterangepicker {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .daterangepicker .calendar-table {
+            border: none;
+        }
+
+        .my-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .my-dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+            border: 1px solid #e9e9e9;
+            padding: 0;
+            z-index: 6;
+        }
+
+        .my-dropdown:hover .my-dropdown-content, .my-dropdown:hover .dropdown-menu {
+            display: block;
+            min-width: 90px;
+        }
+
+        .my-btn-group {
+            display: flex;
+            position: relative;
+            vertical-align: middle;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">RENTAL SALES</h3></div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('admin_rental_sales_index') }}">
+                            <div class="form-group">
+                                <div class="input-group date" id="filter-reference">
+                                    <label for="filter-reference" class="text-bold">From Check Out to Check In
+                                        Date</label>
+                                    <input type="text" class="form-control" name="dateRange" id="filter-date-range"
+                                           placeholder="SELECT DATE RANGE"
+                                           value="{% if filters.dateRange is not empty %}{{ filters.dateRange }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-vehicle-number" class="text-bold">VEHICLE NUMBER</label>
+                                    <input type="text" class="form-control" name="vehicleNumber"
+                                           id="filter-vehicle-number"
+                                           placeholder="ENTER VEHICLE NUMBER"
+                                           value="{% if filters.vehicleNumber is not empty %}{{ filters.vehicleNumber }}{% endif %}">
+                                </div>
+                            </div>
+
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-supplier" class="text-bold">Supplier</label>
+                                    <select class="form-control select2" name="supplierId"
+                                            id="filter-supplier">
+                                        <option value="">SELECT SUPPLIER</option>
+                                        {% for supplier in suppliers %}
+                                            <option value="{{ supplier.id }}"
+                                                    {% if filters.supplierId == supplier.id %}selected{% endif %}>{{ supplier.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row"></div>
+
+                    <table class="table table-bordered table-hover" id="planningTable">
+                        <thead>
+                        <tr>
+                            <th>BOOK REF</th>
+                            <th>VEH MAKE</th>
+                            <th>VEH CAT</th>
+                            <th>VEH NUM</th>
+                            <th>SUPPLIER</th>
+                            <th>CHECK OUT</th>
+                            <th>CHECK IN</th>
+                            <th>DAYS</th>
+                            <th>GRAND TOTAL</th>
+                            <th>PAYOUT</th>
+                            <th>NET</th>
+                            <th>AVERAGE</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in bookings.items %}
+                            <tr>
+                                <td>{{ item.bookingInfo.reference }}</td>
+                                <td>
+                                    {{ item.bookingInfo.vehType }}
+                                </td>
+                                <td>
+                                    {{ item.bookingInfo.vehType ? item.bookingInfo.vehType.priceGroup : '' }}
+                                </td>
+                                <td>
+                                    {{ item.bookingInfo.vehicle ? item.bookingInfo.vehicle.number : "" }}
+                                </td>
+                                <td>
+                                    {{ item.bookingInfo.vehicle ? item.bookingInfo.vehicle.supplier : "" }}
+                                </td>
+                                <td>{{ item.checkOutDate ? item.checkOutDate|date('d M Y') : '' }}</td>
+                                <td>{{ item.checkInDate ? item.checkInDate|date('d M Y') : '' }}</td>
+                                <td>{{ item.days }}</td>
+                                <td>{{ item.total|number_format(2, '.', ',') }}</td>
+                                <td>{{ item.payout|number_format(2, '.', ',') }}</td>
+                                <td>{{ item.net|number_format(2, '.', ',') }}</td>
+                                <td>{{ item.average|number_format(2, '.', ',') }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="row">
+                        <div class="col-md-6"></div>
+                        <div class="col-md-6">
+                            <table class="table table-bordered table-striped" id="summary-table">
+                                <thead>
+                                <tr>
+                                    <th>Days</th>
+                                    <th>Grand Total</th>
+                                    <th>Payout</th>
+                                    <th>Net</th>
+                                    <th>Average</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td>{{ summary.totalDays }}</td>
+                                    <td>{{ summary.totalGrandTotal|number_format(2, '.', ',') }}</td>
+                                    <td>{{ summary.totalPayout|number_format(2, '.', ',') }}</td>
+                                    <td>{{ summary.totalNet|number_format(2, '.', ',') }}</td>
+                                    <td>{{ summary.averageNet|number_format(2, '.', ',') }}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Add custom date sorting function
+            jQuery.extend(jQuery.fn.dataTableExt.oSort, {
+                "date-custom-pre": function (a) {
+                    if (a === '') return 0;
+                    return moment(a, 'DD MMM YYYY').unix();
+                },
+                "date-custom-asc": function (a, b) {
+                    return a - b;
+                },
+                "date-custom-desc": function (a, b) {
+                    return b - a;
+                }
+            });
+
+            // Initialize DataTable
+            $('#planningTable').DataTable({
+                "pageLength": 25,
+                "order": [[0, "asc"]], // Sort by reference column by default
+                "searching": false, // Disable search functionality
+                //"dom": "<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'i>>><'col-sm-12 col-md-7'p>>",                
+                "dom": "<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'li><'col-sm-12 col-md-7'p>>",
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                "columnDefs": [
+                    {
+                        "targets": 5, // Index of the date column
+                        "type": "date-custom" // Use our custom date sorting
+                    },
+                    {
+                        "targets": 6, // Index of the date column
+                        "type": "date-custom" // Use our custom date sorting
+                    }
+                ],
+                "language": {
+                    "lengthMenu": "Show _MENU_ entries",
+                    "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                    "infoEmpty": "Showing 0 to 0 of 0 entries",
+                    "infoFiltered": "(filtered from _MAX_ total entries)",
+                    "zeroRecords": "No matching records found",
+                    "paginate": {
+                        "first": "First",
+                        "last": "Last",
+                        "next": "Next",
+                        "previous": "Previous"
+                    }
+                }
+            });
+
+            // Initialize Select2
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+                language: {
+                    noResults: function () {
+                        return "No results found";
+                    },
+                    searching: function () {
+                        return "Searching...";
+                    }
+                }
+            });
+
+            // Initialize DateRangePicker
+            $('#filter-date-range').daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    format: 'DD/MM/YYYY',
+                    separator: ' - ',
+                    applyLabel: 'Apply',
+                    cancelLabel: 'Clear'
+                }
+            });
+
+            $('#filter-date-range').on('apply.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-date-range').value = picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY');
+            });
+
+            $('#filter-date-range').on('cancel.daterangepicker', function (ev, picker) {
+                document.getElementById('filter-date-range').value = '';
+            });
+        });
+    </script>
+{% endblock %}

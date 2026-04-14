@@ -1,0 +1,18 @@
+# Rappels pickup/return : exécution minute-précise J+N (fuseau métier).
+# Le cron doit s'exécuter toutes les minutes (* * * * *).
+# Ex: Si J=3, un pickup le 04/04 à 14h25 reçoit un rappel le 01/04 à 14h25 ±minute_tolerance.
+parameters:
+    # Fuseau horaire pour les calculs de date/heure
+    booking_reminder.timezone: 'Indian/Mauritius'
+
+    # Nombre de jours avant l'événement pour l'envoi du rappel (ex: 3 pour J+3)
+    booking_reminder.calendar_days_before_event: 3
+
+    # Tolérance en minutes autour de l'instant exact (ex: 5 pour ±5min = fenêtre de 10min)
+    booking_reminder.minute_tolerance: 5
+
+    # Durée de rattrapage en heures pour gérer les exécutions manquées (ex: 2h)
+    booking_reminder.catchup_window_hours: 2
+
+    # Rappels instantanés (création / changement de date) : uniquement si l'événement est dans les N prochaines heures
+    booking_reminder.instant_reminder_horizon_hours: 72

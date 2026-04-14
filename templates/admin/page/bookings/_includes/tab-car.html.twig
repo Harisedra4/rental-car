@@ -1,0 +1,247 @@
+<div id="tab-car" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-3">
+            <img src="https://www.rentalcars-mauritius.com/wp-content/uploads/CarRentalGallery/{{ bookingInfo.vehType.itemImage1 }}" alt="" class="img-thumbnail">
+        </div>
+        <div class="col-md-5">
+            <div class="panel">
+                <h4>CAR DETAILS</h4>
+                <div class="panel-body">
+                    <h3>
+                        <strong>{{ bookingInfo.vehType }}</strong>
+                    </h3>
+
+                    {% if commonBooking is not empty %}
+                        <p>
+                            <strong>Registration Number :</strong> {{ commonBooking.registrationNumber }}
+                        </p>
+                    {% endif %}
+                    <p>
+                        <strong>Gearbox :</strong> {{ bookingInfo.vehType.transmissionType.transmissionTypeTitle }}
+                    </p>
+
+                    <p>
+                        <strong>Class :</strong> {{ bookingInfo.vehType.bodyType.bodyTypeTitle }}
+                    </p>
+
+                    <p>
+                        <strong>Fuel :</strong> {{ bookingInfo.vehType.fuelType ? bookingInfo.vehType.fuelType.fuelTypeTitle : '' }}
+                    </p>
+
+                    <p>
+                        <strong>Engine :</strong> {{ bookingInfo.vehType.engineCapacity }}
+                    </p>
+
+                    <p>
+                        <strong>Mileage :</strong> {{ bookingInfo.vehType.mileage }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if commonBooking is not empty and (commonBooking.pickup is not empty or commonBooking.returns is not empty) %}
+            <div class="col-md-12">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h4>CHECK OUT / PICK-UP & CHECK-IN / RETURN</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><strong>Odometer</strong></h5>
+                                <p>
+                                    <strong>OUT:</strong> {{ commonBooking.pickup ? commonBooking.pickup.odometer ~ ' km' : 'N/A' }}
+                                    |
+                                    <strong>IN:</strong> {{ commonBooking.returns ? commonBooking.returns.odometer ~ ' km' : 'N/A' }}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><strong>Comments</strong></h5>
+                                {% if commonBooking.pickup and commonBooking.pickup.comment %}
+                                    <div class="alert alert-info">
+                                        <strong>OUT:</strong> <em>{{ commonBooking.pickup.comment }}</em>
+                                    </div>
+                                {% endif %}
+                                {% if commonBooking.returns and commonBooking.returns.comment %}
+                                    <div class="alert alert-info">
+                                        <strong>IN:</strong> <em>{{ commonBooking.returns.comment }}</em>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><strong>Equipment</strong></h5>
+                                <table class="table table-bordered table-condensed">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50%;">Item</th>
+                                            <th style="width: 25%; text-align: center;">OUT</th>
+                                            <th style="width: 25%; text-align: center;">IN</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if commonBooking.pickup and commonBooking.pickup.equipment %}
+                                            {% for item in commonBooking.pickup.equipment.asArray %}
+                                                <tr>
+                                                    <td>{{ item.title }}</td>
+                                                    <td style="text-align: center">
+                                                        {% if item.value %}
+                                                            <span class="badge btn-success">
+                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                            </span>
+                                                        {% else %}
+                                                            <span class="badge btn-danger">
+                                                                <span class="glyphicon glyphicon-remove"></span>
+                                                            </span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td style="text-align: center">
+                                                        {% if commonBooking.returns and commonBooking.returns.equipment %}
+                                                            {% set returnItem = commonBooking.returns.equipment.asArray[loop.index0] %}
+                                                            {% if returnItem.value %}
+                                                                <span class="badge btn-success">
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                </span>
+                                                            {% else %}
+                                                                <span class="badge btn-danger">
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                </span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            -
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5><strong>Extras</strong></h5>
+                                <table class="table table-bordered table-condensed">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50%;">Item</th>
+                                            <th style="width: 25%; text-align: center;">OUT</th>
+                                            <th style="width: 25%; text-align: center;">IN</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if commonBooking.pickup and commonBooking.pickup.extras %}
+                                            {% for item in commonBooking.pickup.extras.asArray %}
+                                                {% if item.value is not null %}
+                                                    <tr>
+                                                        <td>{{ item.title }}</td>
+                                                        <td style="text-align: center">
+                                                            {% if item.value %}
+                                                                <span class="badge btn-success">
+                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                </span>
+                                                            {% else %}
+                                                                <span class="badge btn-danger">
+                                                                    <span class="glyphicon glyphicon-remove"></span>
+                                                                </span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td style="text-align: center">
+                                                            {% if commonBooking.returns and commonBooking.returns.extras %}
+                                                                {% set returnItem = commonBooking.returns.extras.asArray[loop.index0] %}
+                                                                {% if returnItem.value is not null %}
+                                                                    {% if returnItem.value %}
+                                                                        <span class="badge btn-success">
+                                                                            <span class="glyphicon glyphicon-ok"></span>
+                                                                        </span>
+                                                                    {% else %}
+
+                                                                        <span class="badge btn-danger">
+                                                                            <span class="glyphicon glyphicon-remove"></span>
+                                                                        </span>
+                                                                    {% endif %}
+                                                                {% else %}
+                                                                    -
+                                                                {% endif %}
+                                                            {% else %}
+                                                                -
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row" style="margin-top: 20px;">
+                            <div class="col-md-6">
+                                <h5><strong>Checkout Pictures</strong></h5>
+                                {% if commonBooking.pickup and commonBooking.pickup.picturesFileName %}
+                                    <div class="panel" style="padding-top: 0;">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <a href="{{ path('admin_pickup_create', {'bookingRef': commonBooking.reference}) }}" class="btn btn-info pull-right">EDIT PICTURES</a>
+                                                </div>
+                                            </div>
+                                            {% set pictures = commonBooking.pickup.picturesFileName|split(',') %}
+                                            <div class="row">
+                                                {% for picture in pictures %}
+                                                    <div class="col-xs-6 col-md-4" style="margin-bottom: 10px;">
+                                                        <a href="/upload/pickups/{{ picture|trim }}" target="_blank" class="thumbnail">
+                                                            <img src="/upload/pickups/{{ picture|trim }}" alt="Checkout Picture" style="width: 100%; height: 150px; object-fit: cover;">
+                                                        </a>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                    </div>
+                                {% else %}
+                                    <p><em>No checkout pictures available</em></p>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5><strong>Checkin Pictures</strong></h5>
+                                {% if commonBooking.returns and commonBooking.returns.picturesFileName %}
+                                    <div class="panel" style="padding-top: 0;">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <a href="{{ path('admin_return_create', {'bookingRef': bookingInfo.reference}) }}" class="btn btn-info pull-right">EDIT PICTURES</a>
+                                                </div>
+                                            </div>
+                                            {% set pictures = commonBooking.returns.picturesFileName|split(',') %}
+                                            <div class="row">
+                                                {% for picture in pictures %}
+                                                    <div class="col-xs-6 col-md-4" style="margin-bottom: 10px;">
+                                                        <a href="/upload/returns/{{ picture|trim }}" target="_blank" class="thumbnail">
+                                                            <img src="/upload/returns/{{ picture|trim }}" alt="Checkin Picture" style="width: 100%; height: 150px; object-fit: cover;">
+                                                        </a>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                    </div>
+                                {% else %}
+                                    <p><em>No checkin pictures available</em></p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-md-12">
+                <div class="panel">
+                    <div class="panel-body">
+                        <p><em>No Pick-up or Return information available</em></p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+</div>

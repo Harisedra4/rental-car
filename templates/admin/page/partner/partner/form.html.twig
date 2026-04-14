@@ -1,0 +1,76 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">PARTNER FORM</h3>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+                <div class="row">
+                    <div class="col-sm-2"></div>
+                    <div class="col-sm-8">
+                        {% if not form.vars.valid %}
+                            <div class="alert alert-danger">
+                                <ul>
+                                    {% for child in form.children %}
+                                        {% for error in child.vars.errors %}
+                                            <li><strong>{{ child.vars.name | title }}</strong> {{ error.message }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <div class="form-group">
+                            {{ form_label(form.corporateName) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.corporateName) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.accountManager) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.accountManager) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.address) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.address) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="phone">
+                            {{ form_label(form.phone) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.phone) }}
+                            </div>
+                        </div>
+                        <div class="form-group" id="email">
+                            {{ form_label(form.email) }}
+                            <div class="col-sm-9">
+                                {{ form_widget(form.email) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-8">
+                            <a href="{{ path('admin_partner_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

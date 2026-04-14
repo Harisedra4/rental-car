@@ -1,0 +1,58 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel">
+            <div class="panel-heading">
+                <h3 class="panel-title">EDIT TERM</h3>
+            </div>
+
+            {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+
+            <div class="row">
+                <div class="col-sm-2"></div>
+                <div class="col-sm-8">
+                    {% if not form.vars.valid %}
+                        <div class="alert alert-danger">
+                            <ul>
+                                {% for child in form.children %}
+                                    {%for error in child.vars.errors%}
+                                        <li><strong>{{ child.vars.name | title }}</strong> {{error.message}}</li>
+                                    {%endfor%}
+                                {%endfor%}
+                            </ul>
+                        </div>
+                    {%endif%}
+                </div>
+            </div>
+            <div class="row">
+                <div class="panel-body col-md-8">
+                    <div class="form-group">
+                        {{ form_label(form.title, 'Title', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Title'}}) }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.description, 'Email', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                        <div class="col-sm-9">
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'placeholder': 'Description'}}) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-footer text-right">
+                <div class="row">
+                    <div class="panel-body col-md-8">
+                        <a href="{{ path('admin_terms_conditions') }}" class="btn btn-primary btn-lg">BACK</a>
+                        <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                    </div>
+                </div>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

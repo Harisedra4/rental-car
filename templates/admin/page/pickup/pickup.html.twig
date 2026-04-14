@@ -1,0 +1,275 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ encore_entry_link_tags('car-verification') }}
+{% endblock %}
+
+{% block content %}
+    <div id="car-verification-app" data-upload-url="{{ path('admin_pickup_upload_photo') }}">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">CHECK OUT / PICK-UP</h3>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+                {{ form_widget(form.uploadedFileNames) }}
+
+                {% if bookingInfo is defined and bookingInfo %}
+                    <div class="row">
+                        <div class="panel-body col-md-12" style="padding: 0; margin: 0;">
+                            <div class="panel panel-default" style="margin: 0;">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">Booking</h4>
+                                </div>
+                                <div class="panel-body" style="padding: 0; margin: 0;">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <h3>Renter</h3>
+                                            <p>
+                                                <strong>Name:</strong> {{ bookingInfo.renter ? bookingInfo.renter.fullName : '-' }}
+                                            </p>
+                                            <p>
+                                                <strong>Email:</strong> {{ bookingInfo.renter ? bookingInfo.renter.email : '-' }}
+                                            </p>
+                                            {% if bookingInfo.renter and bookingInfo.renter.phone is defined %}
+                                                <p><strong>Phone:</strong> {{ bookingInfo.renter.phone }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <h3>Vehicle</h3>
+                                            <p>
+                                                <strong>Registration:</strong> {{ bookingInfo.vehicle ? bookingInfo.vehicle.number : '-' }}
+                                            </p>
+                                            <p>
+                                                <strong>Model:</strong> {{ bookingInfo.vehicle and bookingInfo.vehicle.legacyModel ? bookingInfo.vehicle.legacyModel.fullName : '-' }}
+                                            </p>
+                                            <p><strong>Reference:</strong> {{ bookingInfo.reference }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <h3>Pickup</h3>
+                                            <p>
+                                                <strong>Date:</strong> {{ bookingInfo.pickupDate ? bookingInfo.pickupDate|date('Y-m-d H:i') : '-' }}
+                                            </p>
+                                            <p><strong>Location:</strong> {{ bookingInfo.location ?: '-' }}</p>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <h3>Return</h3>
+                                            <p>
+                                                <strong>Date:</strong> {{ bookingInfo.returnDate ? bookingInfo.returnDate|date('Y-m-d H:i') : '-' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="panel-body col-md-12" style="padding: 0; margin: 0;">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <h4 class="panel-title">Pickup Details</h4>
+                            </div>
+                            <div class="panel-body" style="padding: 0; margin: 0;">
+                                <div class="row">
+                                    <div class="col-sm-2"></div>
+                                    <div class="col-sm-8">
+                                        {% if not form.vars.valid %}
+                                            <div class="alert alert-danger">
+                                                <ul>
+                                                    {% for child in form.children %}
+                                                        {% for error in child.vars.errors %}
+                                                            <li>
+                                                                <strong>{{ child.vars.name | title }}</strong> {{ error.message }}
+                                                            </li>
+                                                        {% endfor %}
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="panel-body col-md-8">
+                                        {#                        <div class="form-group"> #}
+                                        {#                            {{ form_label(form.car, 'Car', {'label_attr': {'class': 'col-sm-3 control-label'}}) }} #}
+                                        {#                            <div class="col-sm-9"> #}
+                                        {#                                {{ form_widget(form.car, {'attr': {'class': 'form-control'}}) }} #}
+                                        {#                            </div> #}
+                                        {#                        </div> #}
+                                        {#                        <div class="form-group"> #}
+                                        {#                            {{ form_label(form.registrationNumber, 'Registration Number', {'label_attr': {'class': 'col-sm-3 control-label'}}) }} #}
+                                        {#                            <div class="col-sm-9"> #}
+                                        {#                                {{ form_widget(form.registrationNumber, {'attr': {'class': 'form-control', 'placeholder': 'Car Registration Number'}}) }} #}
+                                        {#                            </div> #}
+                                        {#                        </div> #}
+                                        <div class="form-group">
+                                            {{ form_label(form.odometer, 'Odometer', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                            <div class="col-sm-9">
+                                                {{ form_widget(form.odometer, {'attr': {'class': 'form-control', 'placeholder': 'Odometer'}}) }}
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            {{ form_label(form.comment, 'Comment', {'label_attr': {'class': 'col-sm-3 control-label'}}) }}
+                                            <div class="col-sm-9">
+                                                {{ form_widget(form.comment, {'attr': {'class': 'form-control', 'placeholder': 'Comment'}}) }}
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Photos</label>
+                                            <div class="col-sm-9">
+                                                <photo-uploader
+                                                    :existing-photos='{{ picturesFileName is defined and picturesFileName ? picturesFileName|split(',')|map(p => p|trim)|filter(p => p)|json_encode : '[]' }}'
+                                                    upload-path="/upload/pickups/"
+                                                    :max-files="10"
+                                                ></photo-uploader>
+                                            </div>
+                                        </div>
+                                        <div class="row" >
+                                            <div class="col-sm-6">
+                                                <h4 class="text-center" style="margin-bottom: 20px;"><strong>Equipement</strong></h4>
+                                                <div class="form-group">
+                                                    {{ form_label(form.spareWheel, 'Spare Wheel', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.spareWheel, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.liftingJack, 'Lifting Jack', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.liftingJack, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.toolKit, 'Toolkit', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.toolKit, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.aerial, 'Aerial', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.aerial, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.fireExtinguisher, 'Fire Extinguisher', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.fireExtinguisher, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.cigaretteLighter, 'Cigarette Lighter', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.cigaretteLighter, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.wheelDisk, 'Wheel Disk', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.wheelDisk, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.triangle, 'Triangle', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.triangle, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.fuel, 'Fuel', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.fuel, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <h4 class="text-center" style="margin-bottom: 20px;"><strong>Extras</strong></h4>
+                                                <div class="form-group">
+                                                    {{ form_label(form.roofRack, 'Roof Rack', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.roofRack, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.babySeat, 'Baby Seat', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.babySeat, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.prams, 'Prams', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.prams, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.gps, 'GPS', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.gps, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.wifi, 'WIFI', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.wifi, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.oneWayReturn, 'OneWay/Return', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.oneWayReturn, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.oddHours, 'Odd Hours', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.oddHours, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.additionalDriver, 'Additional Driver', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.additionalDriver, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    {{ form_label(form.returnToDifferentLocation, 'Return to different location', {'label_attr': {'class': 'col-sm-6 control-label'}}) }}
+                                                    <div class="col-sm-6">
+                                                        {{ form_widget(form.returnToDifferentLocation, {'attr': {'class': 'form-control'}}) }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-footer text-right">
+                    <div class="row">
+                        <div class="panel-body col-md-12 text-center">
+                            <a href="{{ app.request.headers.get('referer') ?: path('admin_pickup_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                            <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('car-verification') }}
+{% endblock %}

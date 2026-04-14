@@ -1,0 +1,61 @@
+{% extends "rep/layout.html.twig" %}
+{% block stylesheets %}
+  {{ parent() }}
+  {{ encore_entry_link_tags('incident-signature') }}
+{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="panel-heading">
+        <div class="row">
+            <div class="col-md-6"><h3 class="panel-title">SIGNATURE</h3></div>
+
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+        <div class="col-md-6">
+             <div
+                 id="incident-signature-customer-app"
+                 data-booking-ref="{{ foundIncident.bookingRef }}"
+                 data-signature-type="customer"
+                 data-save-url="{{ path('rep_incident_signature_save', {'bookingRef': foundIncident.bookingRef,'signatureType': 'customer'}) }}"
+                 data-get-url="{{ path('rep_incident_signature_get', {'bookingRef': foundIncident.bookingRef,'signatureType': 'customer'}) }}"
+                 data-class-modal="signature-inline-modal"
+                 data-on-open-signature-pad="true"
+                 data-close-hidden="true"
+                 data-cancel-vif="false"
+                 data-save-hidden="true"
+             ></div>
+        </div>
+        <div class="col-md-6">
+              <div
+                 id="incident-signature-representative-app"
+                 data-booking-ref="{{ foundIncident.bookingRef }}"
+                 data-signature-type="representative"
+                 data-save-url="{{ path('rep_incident_signature_save', {'bookingRef': foundIncident.bookingRef,'signatureType': 'representative'}) }}"
+                 data-get-url="{{ path('rep_incident_signature_get', {'bookingRef': foundIncident.bookingRef,'signatureType': 'representative'}) }}"
+                 data-class-modal="signature-inline-modal"
+                 data-on-open-signature-pad="true"
+                 data-close-hidden="true"
+                 data-cancel-vif="false"
+                 data-save-hidden="true"
+             ></div>
+        </div>
+    </div>
+    </div>
+   <div class="panel-footer text-right">
+        <div class="row">
+            <div class="panel-body col-md-12">
+                    <a href="{{ path('incident_list') }}" class="btn btn-primary btn-lg">BACK</a>
+                <a id="global-save-btn" href="{{ path('incident_list') }}" class="btn btn-info btn-lg">SAVE</a>
+            </div>
+        </div>
+   </div>
+</div>
+
+{% endblock %}
+{% block javascripts_body %}
+  {{ parent() }}
+<script src="{{ asset('assets/plugins/jquery-print/jQuery.print.js') }}"></script>
+{{ encore_entry_script_tags('incident-signature') }}
+{% endblock %}

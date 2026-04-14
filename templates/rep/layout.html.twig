@@ -1,0 +1,17 @@
+{% extends "rep/base.html.twig" %}
+
+{% block body_class %}effect mainnav-lg navbar-fixed mainnav-fixed crm rep{% endblock %}
+
+{% block body %}
+    {% include 'rep/components/header/header.html.twig' %}
+
+    <div class="boxed">
+        <div id="container">
+            <div id="page-content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    {% include 'admin/components/footer/footer.html.twig' %}
+{% endblock %}

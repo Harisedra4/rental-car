@@ -1,0 +1,107 @@
+security:
+    encoders:
+        App\Entity\User\User:
+            algorithm: auto
+        App\Entity\Vehicle\BusinessLead:
+            algorithm: auto
+
+    role_hierarchy:
+        ROLE_RENTER: ROLE_USER
+        ROLE_VENDOR: ROLE_USER
+        ROLE_REP: ROLE_USER
+        ROLE_RCFA: ROLE_USER
+        ROLE_ADMIN: [ROLE_USER, ROLE_RENTER, ROLE_VENDOR]
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH, ROLE_RENTER, ROLE_VENDOR]
+
+    providers:
+        admin_user_provider:
+            entity:
+                class: App\Entity\User\User
+                property: username
+
+        renter_user_provider:
+            id: App\Security\UserProvider\Renter\RenterUserProvider
+
+        vendor_user_provider:
+            id: App\Security\UserProvider\Vendor\VendorUserProvider
+
+        business_lead_user_provider:
+            id: App\Security\BusinessLeadUserProvider
+
+        job_assignment_user_provider:
+            id: App\Security\JobAssignmentUserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        renter:
+            pattern: ^/renter
+            anonymous: true
+            provider: renter_user_provider
+            guard:
+                authenticators:
+                    - App\Security\Authenticator\Renter\RenterAuthenticator
+            logout:
+                path: renter_logout
+
+        vendor:
+            pattern: ^/vendor/
+            anonymous: true
+            provider: vendor_user_provider
+            guard:
+                authenticators:
+                    - App\Security\Authenticator\Vendor\VendorAuthenticator
+            logout:
+                path: vendor_logout
+                target: vendor_login
+
+        rcfa:
+            pattern: ^/rcfa
+            anonymous: true
+            provider: business_lead_user_provider
+            guard:
+                authenticators:
+                    - App\Security\BusinessLeadAuthenticator
+            logout:
+                path: rcfa_logout
+                target: rcfa_login
+            context: shared_context
+
+        job_assignments:
+            pattern: ^/job-assignments
+            anonymous: true
+            provider: job_assignment_user_provider
+            context: shared_context
+
+        main:
+            anonymous: true
+            provider: admin_user_provider
+            guard:
+                authenticators:
+                    - App\Security\Authenticator\Admin\AdminAuthenticator
+            logout:
+                path: admin_logout
+                target: /
+                invalidate_session: true
+            context: shared_context
+
+    access_control:
+         - { path: ^/public, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/test, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/paymentCard, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/booking/.*/agreement/preview, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/map, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/map/fetch-activities, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/renter/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/vendor/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/rcfa/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/renter/, roles: ['ROLE_RENTER'] }
+         - { path: ^/vendor/, roles: ['ROLE_VENDOR'] }
+         - { path: ^/rcfa/, roles: ['ROLE_RCFA'] }
+         - { path: ^/job-assignments, roles: ['ROLE_RCFA', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN'] }
+         - { path: ^/rep, roles: ['ROLE_REP'] }
+         - { path: ^/admin, roles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'] }
+         - { path: ^/, roles: ['ROLE_USER'] }

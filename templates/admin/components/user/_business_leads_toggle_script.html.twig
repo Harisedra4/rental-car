@@ -1,0 +1,48 @@
+<script>
+    $(document).ready(function() {
+        // Function to check if ROLE_REP category is selected
+        function toggleBusinessLeadsField() {
+            var selectedCategories = $('#{{ userCategoryId }}').val() || [];
+            var hasRepRole = false;
+
+            // Check if any selected category has ROLE_REP
+            selectedCategories.forEach(function(categoryId) {
+                var $option = $('#{{ userCategoryId }} option[value="' + categoryId + '"]');
+                var rolesData = $option.attr('data-roles');
+
+                if (rolesData) {
+                    try {
+                        var roles = JSON.parse(rolesData);
+                        if (roles && roles.includes('ROLE_REP')) {
+                            hasRepRole = true;
+                        }
+                    } catch (e) {
+                        console.error('Error parsing roles data:', e);
+                    }
+                }
+            });
+
+            var $businessLeadsSelect = $('#{{ businessLeadsId }}');
+            var $tooltip = $('#businessLeads-tooltip');
+
+            // Enable/disable the businessLeads field with tooltip
+            if (hasRepRole) {
+                $businessLeadsSelect.prop('disabled', false);
+                $tooltip.hide();
+            } else {
+                $businessLeadsSelect.prop('disabled', true);
+                $businessLeadsSelect.val(null).trigger('change'); // Clear selection
+                $tooltip.show();
+            }
+        }
+
+        // Initial check
+        toggleBusinessLeadsField();
+
+        // Listen for changes on userCategory
+        $('#{{ userCategoryId }}').on('change', function() {
+            toggleBusinessLeadsField();
+        });
+    });
+</script>
+

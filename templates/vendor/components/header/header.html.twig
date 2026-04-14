@@ -1,0 +1,23 @@
+<!--NAVBAR-->
+<header id="navbar">
+    <div id="navbar-container" class="boxed">
+        <div class="navbar-header">
+            <a href="" class="navbar-brand">
+                <div class="brand-title">
+                    <span class="brand-text"><img src="{{ asset('assets/img/logo-2.png') }}" alt=""></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="navbar-content clearfix">
+            <ul class="nav navbar-top-links pull-right">
+                <li class="{% if  app.request.attributes.get('_route') == 'vendor_transactions' %}active{% endif %}">
+                    <a href="{{ path('vendor_transactions') }}">MY TRANSACTIONS</a>
+                </li>
+                <li>
+                    <a href="{{ path('vendor_logout') }}">LOG OUT </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

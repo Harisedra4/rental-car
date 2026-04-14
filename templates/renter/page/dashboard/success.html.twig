@@ -1,0 +1,21 @@
+{% extends "renter/layout.html.twig" %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <section class="panel">
+                <div class="panel-heading">
+                    <h2 class="panel-title sucess-title">THANK YOU FOR FILLING THE FORM</h2>
+                </div>
+                <div class="panel-body success-content">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p>You have successfully completed the online check-in.  A confirmation mail has been sent to your mailbox.</p>
+                            <a href="{{ path('renter_logout') }}" class="btn btn-info">LOG OUT</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

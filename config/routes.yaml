@@ -1,0 +1,5 @@
+admin_logout:
+  path: /logmeout
+
+renter_logout:
+  path: /renter/logmeout

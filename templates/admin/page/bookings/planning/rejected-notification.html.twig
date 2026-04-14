@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Booking Rejected</title>
+</head>
+<body style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #000;">Dear {{ customerName }},</h2>
+    <p>
+        We regret to inform you that your booking
+        <strong>#{{ reference }}</strong> has been <strong>rejected</strong>
+        and will not be honoured.
+    </p>
+
+    {% if pickupDate is defined and pickupDate %}
+        <p>
+            Initial pickup date was:
+            <strong>{{ pickupDate|date('d M Y H:i') }}</strong>.
+        </p>
+    {% endif %}
+
+    {% if returnDate is defined and returnDate %}
+        <p>
+            Initial return date was:
+            <strong>{{ returnDate|date('d M Y H:i') }}</strong>.
+        </p>
+    {% endif %}
+
+    <p>
+        If you need more information or would like us to propose an alternative,
+        please contact our team and we will be happy to assist you.
+    </p>
+
+    <p>Best regards,<br>Car Rental Mauritius</p>
+</div>
+</body>
+</html>
+
+

@@ -1,0 +1,275 @@
+{# Modal for canceling bookings with assigned vehicles #}
+<style>
+.cancel-booking-modal .modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+.cancel-booking-modal .modal-title {
+    color: #495057;
+    font-weight: 600;
+}
+.cancel-booking-modal .booking-info {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+.cancel-booking-modal .confirmation-questions {
+    margin-top: 20px;
+}
+.cancel-booking-modal .checkbox label {
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+.cancel-booking-modal .checkbox small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+}
+.cancel-booking-modal .modal-footer .btn {
+    min-width: 120px;
+}
+</style>
+
+<div class="modal fade cancel-booking-modal" id="cancelBookingModal" tabindex="-1" role="dialog" aria-labelledby="cancelBookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="cancelBookingModalLabel">
+                    <i class="fa fa-warning text-warning"></i>
+                    Cancel Booking with Assigned Vehicle
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h5><i class="fa fa-exclamation-triangle"></i> Important Notice</h5>
+                    <p>This booking has an assigned vehicle. Canceling this booking will affect future vehicle assignments and booking statuses.</p>
+                </div>
+
+                <div class="booking-info">
+                    <h5>Booking Details:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Reference:</strong> <span id="modal-booking-reference"></span></p>
+                            <p><strong>Customer:</strong> <span id="modal-customer-name"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Vehicle:</strong> <span id="modal-vehicle-info"></span></p>
+                            <p><strong>Period:</strong> <span id="modal-booking-period"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="confirmation-questions">
+                    <h5>Please confirm your actions:</h5>
+
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="cancel-check-unassign-current" name="confirm_unassign_current">
+                                <strong>Unassign this vehicle from the current booking</strong>
+                                <br>
+                                <small class="text-muted">
+                                    This action will remove the vehicle assignment from this specific reservation.
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="cancel-check-unassign-vehicle" name="confirm_unassign_vehicle">
+                                <strong>Unassign this vehicle from all future bookings</strong>
+                                <br>
+                                <small class="text-muted">
+                                    This will remove the vehicle assignment from all future reservations that were automatically assigned to this vehicle.
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="affected-bookings-info" class="alert alert-info" style="display: none;">
+                        <h6><i class="fa fa-info-circle"></i> Affected Future Bookings:</h6>
+                        <ul id="affected-bookings-list"></ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-danger" id="confirm-cancel-booking" disabled>
+                    <i class="fa fa-trash"></i> Confirm Cancellation
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    let currentBookingData = null;
+    let affectedBookings = [];
+
+    // Handle modal show event - populate data from data attributes
+    $('#cancelBookingModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget); // Button that triggered the modal
+        var reference = button.data('reference');
+        var customerName = button.data('customer-name');
+        var vehicleInfo = button.data('vehicle-info');
+        var period = button.data('period');
+        var filters = button.data('filters');
+        
+        // Store current data
+        currentBookingData = {
+            reference: reference,
+            customerName: customerName,
+            vehicleInfo: vehicleInfo,
+            period: period,
+            filters: filters
+        };
+        
+        // Populate modal with booking information
+        $('#modal-booking-reference').text(reference);
+        $('#modal-customer-name').text(customerName || 'N/A');
+        $('#modal-vehicle-info').text(vehicleInfo || 'N/A');
+        $('#modal-booking-period').text(period || 'N/A');
+        
+        // Load affected bookings
+        loadAffectedBookings(reference);
+    });
+
+    // Function to load affected future bookings
+    function loadAffectedBookings(bookingReference) {
+        $.ajax({
+            url: '{{ path("admin_planning_get_affected_bookings") }}',
+            method: 'GET',
+            data: { reference: bookingReference },
+            success: function(response) {
+                affectedBookings = response.affectedBookings || [];
+                displayAffectedBookings();
+            },
+            error: function(xhr, status, error) {
+                console.error('Failed to load affected bookings:', error);
+                affectedBookings = [];
+                displayAffectedBookings();
+                
+                // Show a warning that we couldn't load affected bookings
+                if (xhr.status !== 404) {
+                    showNotification('Warning: Could not load affected bookings information', 'warning');
+                }
+            }
+        });
+    }
+
+    // Function to display affected bookings
+    function displayAffectedBookings() {
+        const listContainer = $('#affected-bookings-list');
+        const infoContainer = $('#affected-bookings-info');
+        
+        if (affectedBookings.length > 0) {
+            listContainer.empty();
+            affectedBookings.forEach(function(booking) {
+                listContainer.append(
+                    '<li><strong>' + booking.reference + '</strong> - ' + 
+                    booking.customerName + ' (' + booking.period + ')</li>'
+                );
+            });
+            infoContainer.show();
+        } else {
+            infoContainer.hide();
+        }
+    }
+
+    // Handle checkbox changes
+    $('#cancel-check-unassign-current, #cancel-check-unassign-vehicle').on('change', function() {
+        const currentChecked = $('#cancel-check-unassign-current').is(':checked');
+        const vehicleChecked = $('#cancel-check-unassign-vehicle').is(':checked');
+
+        const allChecked = currentChecked && vehicleChecked;
+
+        $('#confirm-cancel-booking').prop('disabled', !allChecked);
+    });
+
+    // Handle confirmation
+    $('#confirm-cancel-booking').on('click', function() {
+        if (!currentBookingData) return;
+
+        const unassignVehicle = $('#confirm-unassign-vehicle').is(':checked');
+
+        // Submit the cancellation with options
+        $.ajax({
+            url: '{{ path("admin_planning_cancel_with_vehicle_options") }}',
+            method: 'POST',
+            data: {
+                reference: currentBookingData.reference,
+                unassign_vehicle: unassignVehicle,
+                filters: currentBookingData.filters || {}
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Show success message
+                    showNotification('Booking canceled successfully', 'success');
+                    
+                    // Close modal
+                    $('#cancelBookingModal').modal('hide');
+                    
+                    // Reload the page or update the table
+                    location.reload();
+                } else {
+                    showNotification(response.message || 'Failed to cancel booking', 'error');
+                }
+            },
+            error: function() {
+                showNotification('An error occurred while canceling the booking', 'error');
+            }
+        });
+    });
+
+    // Function to show notifications
+    function showNotification(message, type) {
+        let alertClass, icon;
+        
+        switch(type) {
+            case 'success':
+                alertClass = 'alert-success';
+                icon = 'fa-check';
+                break;
+            case 'warning':
+                alertClass = 'alert-warning';
+                icon = 'fa-exclamation-triangle';
+                break;
+            case 'error':
+            default:
+                alertClass = 'alert-danger';
+                icon = 'fa-exclamation-triangle';
+                break;
+        }
+        
+        const notification = $('<div class="alert ' + alertClass + ' alert-dismissible fade in" role="alert">' +
+            '<button type="button" class="close" data-dismiss="alert" aria-label="Close">' +
+            '<span aria-hidden="true">&times;</span></button>' +
+            '<i class="fa ' + icon + '"></i> ' + message +
+            '</div>');
+        
+        $('body').prepend(notification);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(function() {
+            notification.alert('close');
+        }, 5000);
+    }
+
+    // Reset modal when closed
+    $('#cancelBookingModal').on('hidden.bs.modal', function() {
+        $('#confirm-unassign-vehicle, #confirm-update-status').prop('checked', false);
+        $('#confirm-cancel-booking').prop('disabled', true);
+        currentBookingData = null;
+        affectedBookings = [];
+    });
+});
+</script>

@@ -1,0 +1,100 @@
+{% extends "admin/base.html.twig" %}
+
+{% block body_class %}login-form{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <!-- Overide -->
+    <link href="{{ asset('assets/css/overide.css') }}" rel="stylesheet">
+    <style>
+        .login-form .password-toggle-wrapper {
+            position: relative;
+        }
+
+        .login-form .password-toggle-wrapper .lock-input {
+            padding-right: 42px;
+        }
+
+        .login-form .password-toggle-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            background: #fff;
+            color: #555;
+            margin: 0;
+            z-index: 2;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="lock-wrapper">
+        <div class="panel lock-box">
+            <h4>LOGIN</h4>
+            <div class="row">
+                <form method="post" class="form-inline">
+                    <div class="form-group col-md-12 col-sm-12 col-xs-12">
+                        {% if error %}
+                            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                        {% endif %}
+
+                        {% if app.user %}
+                            <div class="mb-3">
+                                You are logged in as {{ app.user.username }}, <a href="{{ path('admin_logout') }}">Logout</a>
+                            </div>
+                        {% endif %}
+
+                        <div class="text-left">
+                            <label>Username </label>
+                            <input id="signupInputEmail1" type="text" value="{{ last_username }}" name="username" placeholder="Enter username or email" class="form-control" required autofocus/>
+                        </div>
+                        <div class="text-left">
+                            <label for="signupInputPassword">Password</label>
+                            <div class="password-toggle-wrapper">
+                                <input id="signupInputPassword" type="password" name="password" placeholder="Password" class="form-control lock-input" required />
+                                <button type="button" class="password-toggle-btn" id="toggleSignupPassword" aria-label="Afficher ou masquer le mot de passe">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="_csrf_token"
+                               value="{{ csrf_token('authenticate') }}"
+                        >
+                        <button type="submit" class="btn btn-block btn-lg btn-info">
+                            Sign In
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script>
+        (function () {
+            var passwordInput = document.getElementById('signupInputPassword');
+            var toggleButton = document.getElementById('toggleSignupPassword');
+
+            if (!passwordInput || !toggleButton) {
+                return;
+            }
+
+            var icon = toggleButton.querySelector('i');
+
+            toggleButton.addEventListener('click', function () {
+                var shouldShowPassword = passwordInput.type === 'password';
+                passwordInput.type = shouldShowPassword ? 'text' : 'password';
+
+                if (icon) {
+                    icon.classList.toggle('fa-eye', !shouldShowPassword);
+                    icon.classList.toggle('fa-eye-slash', shouldShowPassword);
+                }
+            });
+        })();
+    </script>
+{% endblock %}

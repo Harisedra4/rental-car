@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Booking Dates Updated - Supplier Notification</title>
+</head>
+<body style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #000;">Dear {{ supplierName }},</h2>
+
+    <p>
+        The dates of a booking involving your vehicle
+        <strong>{{ vehicleNumber }}</strong> ({{ vehicleModel }}) have been updated.
+    </p>
+
+    <p>
+        <strong>Booking reference:</strong> #{{ reference }}
+    </p>
+
+    <p>
+        <strong>Previous dates:</strong><br>
+        Pickup: {{ oldPickupDate|date('d M Y H:i') }}<br>
+        Return: {{ oldReturnDate|date('d M Y H:i') }}
+    </p>
+
+    <p>
+        <strong>New dates:</strong><br>
+        Pickup: {{ newPickupDate|date('d M Y H:i') }}<br>
+        Return: {{ newReturnDate|date('d M Y H:i') }}
+    </p>
+
+    <p>
+        If you have any questions or need to adjust your planning,
+        please contact our team.
+    </p>
+
+    <p>Best regards,<br>Car Rental Mauritius</p>
+</div>
+</body>
+</html>
+
+

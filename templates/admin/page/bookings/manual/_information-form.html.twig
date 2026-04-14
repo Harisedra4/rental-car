@@ -1,0 +1,338 @@
+{{ form_start(form, {'attr': {'class': 'form-horizontal'}}) }}
+<div class="row">
+    <div class="col-sm-2"></div>
+    <div class="col-sm-8">
+        {% if not form.vars.valid %}
+            <div class="alert alert-danger">
+                <ul>
+                    {% for child in form.children %}
+                        {% for error in child.vars.errors %}
+                            <li>
+                                <strong>{{ child.vars.name | title }}</strong> {{ error.message }}
+                            </li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+<div class="row">
+    <div class="col-12 col-sm-4">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title">Renter Details</h4>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    {{ form_label(form.renter.surname) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.surname) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.renter.otherName) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.otherName) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.renter.street) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.street) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.renter.city) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.city) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.renter.country) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.country) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.renter.email) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.email) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.renter.phone) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.renter.phone) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title">Booking Details</h4>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    {{ form_label(form.partner) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.partner) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.reference) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.reference) }}
+                    </div>
+                </div>
+                <div class="form-group" id="pickupDate">
+                    {{ form_label(form.pickupDate) }}
+                    <div class="col-sm-9">
+                        <div class="date">
+                            {{ form_widget(form.pickupDate) }}
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" id="pickupLocation">
+                    {{ form_label(form.pickupLocation) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.pickupLocation) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.flight) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.flight) }}
+                    </div>
+                </div>
+                <div class="form-group" id="returnDate">
+                    {{ form_label(form.returnDate) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.returnDate) }}
+                    </div>
+                </div>
+                <div class="form-group" id="returnLocation">
+                    {{ form_label(form.returnLocation) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.returnLocation) }}
+                    </div>
+                </div>
+                <div class="form-group" id="bookedDate">
+                    {{ form_label(form.bookedDate) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.bookedDate) }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title">Vehicle Details</h4>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    {{ form_label(form.car) }}
+                    <div class="col-sm-9">
+                        {{ form_widget(form.car) }}
+                    </div>
+                </div>
+                <div class="form-group">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-8">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title">Billing</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-condensed">
+                        <thead>
+                        <tr>
+                            <th style="min-width:9rem">Item</th>
+                            <th class="text-center">Days</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-center">Unit price</th>
+                            <th class="text-center">Cash</th>
+                            <th class="text-center">POS</th>
+                            <th class="text-center">Online</th>
+                            <th class="text-center">EURO</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for itemForm in form.billing.items %}
+                            <tr class="billing-item-row" data-item-type="{{ itemForm.vars.value.itemType }}" data-controller="billing-item-calculator">
+                                <td>
+                                    <strong>{{ itemForm.vars.data.itemLabel }}</strong>
+                                    {{ form_widget(itemForm.itemType) }}
+                                    {{ form_widget(itemForm.sortOrder) }}
+                                </td>
+                                <td class="text-center">{{ form_widget(itemForm.days, {'attr': {'data-billing-item-calculator-target': 'days', 'data-action': 'input->billing-item-calculator#calculate'}}) }}</td>
+                                <td class="text-center">{{ form_widget(itemForm.quantity, {'attr': {'data-billing-item-calculator-target': 'quantity', 'data-action': 'input->billing-item-calculator#calculate'}}) }}</td>
+                                <td class="text-center">{{ form_widget(itemForm.unitPrice, {'attr': {'data-billing-item-calculator-target': 'unitPrice', 'data-action': 'input->billing-item-calculator#calculate'}}) }}</td>
+                                <td class="text-center">{{ form_widget(itemForm.amountCashMur, {'attr': {'data-billing-item-calculator-target': 'amountCashMur'}}) }}</td>
+                                <td class="text-center">{{ form_widget(itemForm.amountPos) }}</td>
+                                <td class="text-center">{{ form_widget(itemForm.amountOnline) }}</td>
+                                <td class="text-center">{{ form_widget(itemForm.amountCashEur) }}</td>
+                            </tr>
+                            {% if not itemForm.vars.valid %}
+                                <tr>
+                                    <td colspan="8">{{ form_errors(itemForm) }}</td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                        <tr class="billing-totals-row billing-extras-subtotals">
+                            <td colspan="3" class="text-right text-bold">EXTRAS SUBTOTAL</td>
+                            <td></td>
+                            <td class="text-center">{{ form_widget(form.billing.extrasSubTotalCashMurDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.extrasSubTotalPosDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.extrasSubTotalOnlineDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.extrasSubTotalCashEurDisplay) }}</td>
+                        </tr>
+                        <tr class="billing-totals-row billing-grand-totals">
+                            <td colspan="3" class="text-right text-bold">GRAND TOTAL</td>
+                            <td></td>
+                            <td class="text-center">{{ form_widget(form.billing.grandTotalCashMurDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.grandTotalPosDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.grandTotalOnlineDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.grandTotalCashEurDisplay) }}</td>
+                        </tr>
+                        <tr class="billing-totals-row billing-pay-now-totals">
+                            <td colspan="3" class="text-right text-bold">PAY NOW</td>
+                            <td class="text-center">
+                                {{ form_widget(form.billing.paymentModePayNowPercent) }}
+                                {{ form_errors(form.billing.paymentModePayNowPercent) }}
+                            </td>
+                            <td class="text-center">{{ form_widget(form.billing.payNowCashMurDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.payNowPosDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.payNowOnlineDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.payNowCashEurDisplay) }}</td>
+                        </tr>
+                        <tr class="billing-totals-row billing-pay-at-desk-totals">
+                            <td colspan="3" class="text-right text-bold">PAY @ DESK</td>
+                            <td></td>
+                            <td class="text-center">{{ form_widget(form.billing.payAtDeskCashMurDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.payAtDeskPosDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.payAtDeskOnlineDisplay) }}</td>
+                            <td class="text-center">{{ form_widget(form.billing.payAtDeskCashEurDisplay) }}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <hr>
+                <h4 class="text-bold">Payment mode</h4>
+                <div class="row billing-payment-mode">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.paymentAtDesk) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.paymentAtDesk) }}
+                                {{ form_errors(form.billing.paymentAtDesk) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.billing.paymentModeCardPercent) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.paymentModeCardPercent) }}
+                                {{ form_errors(form.billing.paymentModeCardPercent) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.billing.paymentModeMobipaidPercent) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.paymentModeMobipaidPercent) }}
+                                {{ form_errors(form.billing.paymentModeMobipaidPercent) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(form.billing.paymentModeFxEuro) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.paymentModeFxEuro) }}
+                                {{ form_errors(form.billing.paymentModeFxEuro) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <h4 class="text-bold">Disbursement</h4>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.rcfaFee) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.rcfaFee) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.rcfaFeeAmountDisplay) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.rcfaFeeAmountDisplay) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.digiPlatformPercent) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.digiPlatformPercent) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.digiPlatformAmountDisplay) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.digiPlatformAmountDisplay) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.brandFeePercent) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.brandFeePercent) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.brandFeeAmountDisplay) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.brandFeeAmountDisplay) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <h4 class="text-bold">Insurance deposit</h4>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            {{ form_label(form.billing.insuranceDeposit) }}
+                            <div class="col-sm-7">
+                                {{ form_widget(form.billing.insuranceDeposit) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row text-right">
+    <div class="panel-body col-12">
+        <a href="{{ app.request.headers.get('referer') ?: path('admin_manual_booking_list') }}"
+           class="btn btn-primary btn-lg">BACK</a>
+        <button class="btn btn-info btn-lg" type="submit">SAVE</button>
+    </div>
+</div>
+{{ form_end(form) }}

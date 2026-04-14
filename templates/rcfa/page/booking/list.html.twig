@@ -1,0 +1,384 @@
+{% extends "rcfa/layout.html.twig" %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <style>
+        input[type=checkbox]{
+            margin-top:7px;
+        }
+        input.pl-indicator {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            border: 1px solid #adb5bd; /* gray border when unchecked */
+            border-radius: 3px;
+            background: #fff;
+            display: inline-block;
+            position: relative;
+            vertical-align: middle;
+        }
+        input.pl-indicator:checked {
+            border-color: #28a745;
+            background-color: #28a745; /* green when checked */
+        }
+        input.pl-indicator[disabled] {
+            cursor: not-allowed;
+            opacity: 1; /* do not gray out when disabled */
+        }
+        /* Webkit scrollbar styles for DataTables body */
+        .dataTables_scrollBody::-webkit-scrollbar {
+            height: 10px;
+            background: #f1f3f5; /* light track */
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-thumb {
+            background: #c1c7cd; /* thumb color */
+            border-radius: 8px;
+            border: 2px solid #f1f3f5; /* creates padding around thumb */
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-thumb:hover {
+            background: #aab2b9;
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel" style="padding-bottom: 100px;">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-6"><h3 class="panel-title">MY ALLOTMENT</h3></div>
+                        <div class="col-md-6">
+                            <button id="generate-job-assign-pdf" class="pull-right btn btn-info btn-lg btn-create-new" disabled>
+                                Assign Job
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="filters pull-left">
+                        <form class="form-inline" method="GET" action="{{ path('rcfa_booking_list') }}">
+                            <div class="form-group" style="margin-left: 0;">
+                                <div class="input-group date">
+                                    <label for="filter-reference" class="text-bold">BOOKING REFERENCE</label>
+                                    <input type="text" class="form-control" name="keyword"
+                                           placeholder="SEARCH BOOKING REFERENCE"
+                                           value="{% if filters.keyword is not empty %}{{ filters.keyword }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-booking-status" class="text-bold">BOOKING STATUS</label>
+                                    <select class="form-control select2" name="bookingStatus" id="filter-booking-status">
+                                        <option value="">SELECT STATUS</option>
+                                        {% for value in bookingStatusOptions %}
+                                            <option value="{{ value }}"
+                                                    {% if filters.bookingStatus == value %}selected{% endif %}>{{ value|capitalize }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-vehicle-number" class="text-bold">VEHICLE NUMBER</label>
+                                    <input type="text" class="form-control" name="vehicleNumber"
+                                           id="filter-vehicle-number"
+                                           placeholder="ENTER VEHICLE NUMBER"
+                                           value="{% if filters.vehicleNumber is not empty %}{{ filters.vehicleNumber }}{% endif %}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-date-range" class="text-bold">DATE RANGE</label>
+                                    <input type="text" class="form-control" name="dateRange" id="filter-date-range"
+                                           placeholder="SELECT DATE RANGE"
+                                           value="{% if filters.dateRange is not empty %}{{ filters.dateRange }}{% endif %}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-representative" class="text-bold">REPRESENTATIVE</label>
+                                    <select class="form-control select2"
+                                            name="representativeId"
+                                            id="filter-representative">
+                                        <option value="">SELECT REPRESENTATIVE</option>
+
+                                        {% for rep in representatives %}
+                                            <option value="{{ rep.id }}"
+                                                {% if filters.representativeId == rep.id %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                {{ rep.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group date">
+                                    <label for="filter-assignment" class="text-bold">ASSIGNMENT</label>
+                                    <select class="form-control select2"
+                                            name="assignment"
+                                            id="filter-assignment">
+
+                                        <option value="">ALL</option>
+
+                                        <option value="assigned"
+                                            {% if filters.assignment == 'assigned' %}selected{% endif %}>
+                                            ASSIGNED
+                                        </option>
+
+                                        <option value="unassigned"
+                                            {% if filters.assignment == 'unassigned' %}selected{% endif %}>
+                                            UNASSIGNED
+                                        </option>
+
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="form-group">
+                                <button class="btn btn-info" type="submit">SEARCH</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row"></div>
+
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                        <tr>
+                            <th>REF</th>
+                            <th>DATE</th>
+                            <th>SCHEDULE</th>
+                            <th>SUPPLIER</th>
+                            <th>VEHICLE NUM</th>
+                            <th>LOCATION</th>
+                            <th>FLIGHT</th>
+                            <th>CUSTOMER</th>
+                            <th>STATUS</th>
+                            <th>REP</th>
+                            <th>ACTION</th>
+                            <th>
+                                <div class="tooltip-wrapper" style="display: inline-block;">
+                                    <i class="fa fa-link" aria-hidden="true"></i>
+                                    <span class="tooltip-text">Payment link notification status</span>
+                                </div>
+                            </th>
+                            <th><input type="checkbox" id="select-all-bookings" class="form-check-input"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in bookings.items %}
+                            <tr>
+                                <td class="reference">{{ item.reference }}</td>
+                                <td class="date-time">
+                                    {{ item.date ? item.date|date('d M Y') : '' }}<br>
+                                    <small>{{ item.date ? item.date|date('H:i') : '' }}</small>
+                                </td>
+                                <td class="action-type">{{ item.actionType }}</td>
+                                <td class="supplier">
+                                    {{ item.vehicle ? item.vehicle.supplier : "" }}
+                                </td>
+                                <td class="vehicle-number">
+                                    {{ item.vehicle ? item.vehicle.number : "Unassigned" }}
+                                </td>
+                                <td class="location">{{ item.location }}</td>
+                                <td class="flight">{{ item.flight }}</td>
+                                <td class="renter">
+                                    {% if item.renter %}
+                                        {% if item.type == 'regular' %}
+                                            {{ item.renter.lastName }} {{ item.renter.firstName }}
+                                        {% else %}
+                                            {{ item.renter.surname }} {{ item.renter.otherName }}
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="booking-status">
+                                    <span class="label label-table label-{{ item.bookingStatusColor }}">{{ item.bookingStatusLabel|capitalize }}</span>
+                                </td>
+                                <td class="assigned-rep">
+                                    {% if item.jobAssignment %}
+                                        {{ item.jobAssignment.assignedRep.name }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% include 'rcfa/page/booking/_actions_column.html.twig' with {
+                                        'item': item,
+                                        'filters': filters
+                                    } %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="tooltip-wrapper" style="display: inline-block;">
+                                        <input type="checkbox" disabled {% if item.hasPaymentLink %}checked{% endif %} class="pl-indicator">
+                                        <span class="tooltip-text">{% if item.hasPaymentLink %}Payment link has been notified{% else %}Payment link not notified yet{% endif %}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="checkbox" class="form-check-input" id="checkbox-{{ item.reference }}-{{ item.actionType }}" value="{{ item.reference }}" data-action-type="{{ item.actionType }}" {% if item.jobAssignment %}disabled{% endif %}>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="12" class="text-center">
+                                    <h4>No bookings found</h4>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+
+                    {% include 'components/list/_pagination.html.twig' with {pagination: bookings} %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Vue Job Assignment Modal #}
+    <div
+        id="job-assign-modal-app"
+        data-representatives="{{ representatives|json_encode|e('html_attr') }}"
+        data-assignment-url="{{ path('job_assignment_create') }}"
+        data-filters="{{ filters|json_encode|e('html_attr') }}"
+    ></div>
+
+    {{ encore_entry_script_tags('planning-job-assign') }}
+{% endblock %}
+
+{% block javascripts_body %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize select2
+            // Initialize Select2
+            $('.select2').select2({
+                placeholder: 'SELECT OPTION',
+                allowClear: true,
+                width: '100%',
+                language: {
+                    noResults: function () {
+                        return "No results found";
+                    },
+                    searching: function () {
+                        return "Searching...";
+                    }
+                }
+            });
+
+            // Initialize daterangepicker
+            $('#filter-date-range').daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    cancelLabel: 'Clear',
+                    format: 'DD/MM/YYYY'
+                }
+            });
+
+            $('#filter-date-range').on('apply.daterangepicker', function(ev, picker) {
+                $(this).val(picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY'));
+            });
+
+            $('#filter-date-range').on('cancel.daterangepicker', function(ev, picker) {
+                $(this).val('');
+            });
+
+            {#// Handle assign rep button#}
+            {#$('.assign-rep-btn').on('click', function(e) {#}
+            {#    e.preventDefault();#}
+            {#    var reference = $(this).data('reference');#}
+            {#    var actionType = $(this).data('action-type');#}
+            {#    var formAction = '{{ path('job_assignment_create') }}?reference=' + reference + '&actionType=' + actionType;#}
+            {#    $('#assign-rep-form').attr('action', formAction);#}
+            {#    $('#assignRepModal').modal('show');#}
+            {#});#}
+
+            // Handle unassign rep button
+            $('.unassign-rep-btn').on('click', function(e) {
+                e.preventDefault();
+                var path = $(this).data('path');
+                if (confirm('Are you sure you want to unassign this representative?')) {
+                    window.location.href = path;
+                }
+            });
+
+            // Job assignment button state management
+            function updateJobAssignButton() {
+                const checked = $("input.form-check-input[type='checkbox']:checked").length;
+                $('#generate-job-assign-pdf').prop('disabled', checked === 0);
+            }
+            $(document).on('change', "input.form-check-input[type='checkbox']", updateJobAssignButton);
+            updateJobAssignButton();
+
+            $('#generate-job-assign-pdf').on('click', function(e) {
+                e.preventDefault();
+                const selections = [];
+                $("input.form-check-input[type='checkbox']:checked").not('#select-all-bookings').each(function() {
+                    selections.push({
+                        reference: $(this).val(),
+                        actionType: $(this).data('action-type')
+                    });
+                });
+                if (selections.length === 0) return;
+
+                // Call Vue modal function
+                if (typeof window.showJobAssignModal === 'function') {
+                    window.showJobAssignModal({ selections });
+                } else {
+                    console.error('showJobAssignModal function not found');
+                }
+            });
+
+            // Select/deselect all checkboxes
+            $('#select-all-bookings').on('change', function() {
+                const checked = $(this).is(':checked');
+                $("input.form-check-input[type='checkbox']:not(:disabled)").not(this).prop('checked', checked).trigger('change');
+            });
+
+            // If a checkbox is unchecked manually, uncheck select-all
+            $(document).on('change', "input.form-check-input[type='checkbox']", function() {
+                if (!$(this).is('#select-all-bookings')) {
+                    if (!$(this).is(':checked')) {
+                        $('#select-all-bookings').prop('checked', false);
+                    } else {
+                        // Check if all non-disabled checkboxes are checked
+                        const totalEnabled = $("input.form-check-input[type='checkbox']:not(#select-all-bookings):not(:disabled)").length;
+                        const totalChecked = $("input.form-check-input[type='checkbox']:checked:not(#select-all-bookings):not(:disabled)").length;
+                        if (totalEnabled === totalChecked) {
+                            $('#select-all-bookings').prop('checked', true);
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

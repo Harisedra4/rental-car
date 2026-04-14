@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Return Date Updated - RCFA Notification</title>
+</head>
+<body style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #000;">Dear RCFA Team,</h2>
+
+    <p>
+        The <strong>return date/time</strong> of a booking with an assigned supplier vehicle has been updated,
+        after the vehicle has been checked out.
+    </p>
+
+    <p>
+        <strong>Booking reference:</strong> #{{ reference }}<br>
+        <strong>Supplier:</strong> {{ supplierName }}<br>
+        <strong>Vehicle:</strong> {{ vehicleNumber }} ({{ vehicleModel }})
+    </p>
+
+    <p>
+        <strong>Previous return date:</strong>
+        {{ oldReturnDate|date('d M Y H:i') }}<br>
+        <strong>New return date:</strong>
+        {{ newReturnDate|date('d M Y H:i') }}
+    </p>
+
+    <p>
+        Please take this change into account for your operational planning.
+    </p>
+
+    <p>Best regards,<br>Car Rental Mauritius</p>
+</div>
+</body>
+</html>
+
+

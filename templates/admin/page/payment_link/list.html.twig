@@ -1,0 +1,129 @@
+{% extends "admin/layout.html.twig" %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-heading">
+        <div class="row">
+            <div class="col-md-6"><h3 class="panel-title">PAYMENT LINK LISTING</h3></div>
+            <div class="col-md-6">
+                <a href="{{ path('admin_payment_link_new') }}" class="pull-right btn btn-info btn-lg btn-create-new">ADD NEW</a>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">
+                {{ message }}
+            </div>
+        {% endfor %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Invoice Num</th>
+                        <th>Booking Ref</th>
+                        <th>Customer Name (Phone)</th>
+                        <th>Rental Amount</th>
+                        <th>Service Amount</th>
+                        <th>Insurance Amount</th>
+                        <th>URL</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paymentLink in pagination.items %}
+                    <tr>
+                        <td>{{ paymentLink.invoiceNumber }}</td>
+                        <td>
+                            <a href="{{ path('admin_bookings_view', {'bookingRef': paymentLink.bookingRef}) }}"
+                               class="text-primary">
+                                {{ paymentLink.bookingRef }}
+                            </a>
+                        </td>
+                        <td>
+                            <strong>{{ paymentLink.booking.renter }}</strong><br>
+                            <small class="text-muted">{{ paymentLink.booking.renter.email }}</small>
+                        </td>
+                        <td>{{ paymentLink.rentalAmount ? paymentLink.rentalAmount|number_format(2, '.', ' ') : '-' }}</td>
+                        <td>{{ paymentLink.serviceAmount ? paymentLink.serviceAmount|number_format(2, '.', ' ') : '-' }}</td>
+                        <td>{{ paymentLink.insuranceAmount ? paymentLink.insuranceAmount|number_format(2, '.', ' ') : '-' }}</td>
+                        <td>
+                            <div class="input-group" style="width: 100%; display: flex;">
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       value="{{ url('public_payment_link', {'uuid': paymentLink.uuid}) }}"
+                                       readonly>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary btn-sm copy-btn"
+                                            data-clipboard-text="{{ url('public_payment_link', {'uuid': paymentLink.uuid}) }}">
+                                        <i class="fa fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ paymentLink.active ? 'Active' : 'Inactive' }}</td>
+                        <td>
+                            <div class="my-btn-group">
+                                <div class="my-dropdown">
+                                    <button class="btn btn-primary dropdown-toggle dropdown-toggle-icon" type="button">
+                                        Action
+                                        <i class="dropdown-caret fa fa-caret-down"></i>
+                                    </button>
+                                    <div class="my-dropdown-content">
+                                        <ul class="dropdown-menu">
+                                            <li><a href="{{ path('admin_payment_link_edit', {'paymentLink': paymentLink.id}) }}">Edit</a></li>
+                                            <li><a href="{{ path('admin_payment_link_delete', {'paymentLink': paymentLink.id}) }}">Delete</a></li>
+                                            <li>
+                                                <a href="{{ path('admin_payment_link_send_notification', {'paymentLink': paymentLink.id, 'channel': 'whatsapp'}) }}">Send via WhatsApp</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ path('admin_payment_link_send_notification', {'paymentLink': paymentLink.id, 'channel': 'email'}) }}">Send via Email</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">
+                            <i class="fa fa-info-circle"></i> No payment links found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% include 'components/list/_pagination.html.twig' with {pagination: pagination} %}
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Copy to clipboard functionality
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    copyButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const text = this.getAttribute('data-clipboard-text');
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const originalIcon = this.innerHTML;
+                this.innerHTML = '<i class="fa fa-check text-success"></i>';
+                setTimeout(() => {
+                    this.innerHTML = originalIcon;
+                }, 2000);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

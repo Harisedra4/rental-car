@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Vehicle Checkout Reminder</title>
+    <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,600,700,800,900" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0 auto !important;
+            padding: 0 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background: #f1f1f1;
+        }
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            font-weight: 400;
+            font-size: 15px;
+            line-height: 1.8;
+            color: rgba(0,0,0,.4);
+        }
+        table {
+            border-spacing: 0 !important;
+            border-collapse: collapse !important;
+            table-layout: fixed !important;
+            margin: 0 auto !important;
+        }
+        h1, h2, h3 {
+            font-family: 'Nunito Sans', sans-serif;
+            color: #000000;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body width="100%" style="margin: 0; padding: 0 !important; background-color: #f1f1f1;">
+<center style="width: 100%; background-color: #f1f1f1;">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <table align="center" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: auto;">
+            <tr>
+                <td valign="top" style="padding: 2em 2.5em; background: #000000;">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td class="logo" style="text-align: center;">
+                                <h1><a style="color:#fff; font-size: 18px;" href="#">IDRIVE MAURITIUS</a></h1>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td style="background: #fff;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                        <tr>
+                            <td style="padding: 2.5em;">
+                                <h2>Vehicle Checkout Reminder</h2>
+                                <p>Hello <strong>{{ customerName }}</strong>,</p>
+                                <p>This is a friendly reminder about your upcoming vehicle checkout scheduled for <strong>{{ checkoutDate }}</strong>.</p>
+
+                                <div style="background: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin-top: 20px; border-radius: 5px;">
+                                    <table style="width: 100%; border-collapse: collapse;">
+                                        <tr>
+                                            <td style="padding: 5px 0; width: 30%; font-weight: bold; color: #333;">Booking Ref:</td>
+                                            <td style="padding: 5px 0; color: #666;">{{ booking.reference }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 5px 0; width: 30%; font-weight: bold; color: #333;">Checkout Date & Time:</td>
+                                            <td style="padding: 5px 0; color: #666;">
+                                                {% if booking.date %}
+                                                    {{ booking.date|date('d/m/Y H:i') }}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 5px 0; width: 30%; font-weight: bold; color: #333;">Vehicle:</td>
+                                            <td style="padding: 5px 0; color: #666;">
+                                                {% if booking.vehicle %}
+                                                    {{ booking.vehicle.number }}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 5px 0; width: 30%; font-weight: bold; color: #333;">Location:</td>
+                                            <td style="padding: 5px 0; color: #666;">{{ booking.location ?? 'N/A' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 5px 0; width: 30%; font-weight: bold; color: #333;">Flight:</td>
+                                            <td style="padding: 5px 0; color: #666;">{{ booking.flight ?? 'N/A' }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <p style="margin-top: 20px;">Please ensure you have the following documents ready:</p>
+                                <ul>
+                                    <li>Valid driver's license</li>
+                                    <li>Valid ID or passport</li>
+                                    <li>Booking confirmation</li>
+                                </ul>
+
+                                <p>Our representative will be available at the scheduled time to assist you with the vehicle checkout process.</p>
+                                <p>If you have any questions or need to make changes, please contact us as soon as possible.</p>
+
+                                <p style="margin-top: 20px;">Thank you for choosing IDRIVE Mauritius!</p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <table align="center" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: auto;">
+            <tr>
+                <td valign="middle" style="background: #000000; color: rgba(255,255,255,.5); padding: 0.6em; text-align: center;">
+                    <p>Copyright &copy; 2020 - <a style="color:#fdca00" href="https://www.rentalcars-mauritius.com/">Car Rental Mauritius</a></p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</center>
+</body>
+</html>
